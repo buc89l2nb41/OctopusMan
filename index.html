@@ -137,6 +137,45 @@
     <small class="foot"><span class="pc">Enter 또는 클릭으로 시작</span><span class="mobile">버튼을 눌러 시작</span> · 프로토타입</small>
   </div>
 
+  <!-- 휴대폰 등에서 게임 스크립트가 못 돌면 '불러오는 중'에 그대로 갇힘 → 오류·시간 초과를 화면에 보여 주고 새로 고침 버튼
+       (게임 스크립트보다 먼저, 옛 문법으로: 이것까지 못 돌면 안 되니까) -->
+  <script>
+    (function () {
+      var shown = false
+      function stuck() {
+        var s = document.getElementById('start')
+        return s && s.classList.contains('loading')
+      }
+      function show(msg) {
+        if (shown || !stuck()) return
+        shown = true
+        var t = document.getElementById('load-text')
+        t.textContent = '시작하지 못했습니다: ' + msg
+        var b = document.createElement('button')
+        b.type = 'button'
+        b.textContent = '새로 고침'
+        b.style.marginTop = '10px'
+        b.onclick = function (e) {
+          e.stopPropagation()
+          location.reload()
+        }
+        t.parentNode.appendChild(b)
+      }
+      addEventListener('error', function (e) {
+        var src = e.target && (e.target.src || e.target.href)
+        show(e.message || (src ? '파일을 못 받음 (' + src.split('/').pop() + ')' : '알 수 없는 오류'))
+      }, true)
+      addEventListener('unhandledrejection', function (e) {
+        var r = e.reason
+        show(String((r && r.message) || r))
+      })
+      // 20초 동안 진행률이 한 번도 안 나오면 (스크립트를 못 받았거나 서버가 꺼짐)
+      setTimeout(function () {
+        var t = document.getElementById('load-text')
+        if (stuck() && t && t.textContent === '불러오는 중…') show('20초 동안 시작되지 않았습니다. 인터넷 연결을 확인하고 새로 고침해 주세요')
+      }, 20000)
+    })()
+  </script>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
