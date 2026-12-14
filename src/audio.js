@@ -16,6 +16,26 @@ const SFX = {
   attach: 0.55, release: 0.35, sling: 0.62, charge: 0.3, jump: 0.42, zip: 0.3, ink: 0.5, dive: 0.4,
   land: 0.55, step: 0.16, land_hard: 0.95, thump: 0.9, pearl: 0.6, pearl_suck: 0.4, ui_click: 0.4, splash_in: 0.6,
 }
+// 이 브라우저가 ogg(Vorbis)를 읽는지 (못 읽으면 .mp3를 먼저 받음). 주소에 ?audio=mp3 면 PC에서도 mp3로 시험
+const OGG_OK = (() => {
+  if (/[?&]audio=mp3\b/.test(location.search)) return false
+  try {
+    return document.createElement('audio').canPlayType('audio/ogg; codecs="vorbis"') !== ''
+  } catch {
+    return false
+  }
+})()
+// 반복 배경음의 원래 길이(초): mp3는 끝에도 무음이 붙어서 반복 구간을 정확히 정해야 이음매가 안 튐
+const BED_LEN = { ambience: 8, rush: 4 }
+// mp3 앞에 붙는 지연: LAME 인코더 576 + 디코더 529 = 1105 샘플(44.1kHz). make-mp3.mjs는 지연 정보 머리말을
+// 안 쓰므로 브라우저가 이 앞부분을 그대로 내놓음 (크롬에서 ogg와 맞대어 재 보니 정확히 1105)
+const MP3_DELAY = 1105 / 44100
+// 반복 구간: 앞 무음 뒤부터 원래 길이만큼 (ogg는 lead 0)
+function loopRange(src, buf, len) {
+  src.loop = true
+  src.loopStart = buf.lead
+  src.loopEnd = Math.min(buf.lead + len, buf.duration)
+}
 const MUTE_KEY = 'octopusman.mute'
 const VOL_KEY = 'octopusman.volume' // { music, sfx } 0~1 (소리 창의 막대)
 const MUSIC_SCALE = 0.75 // 배경음 전체를 25% 낮춤 (2026-12-15 사용자 요청). 막대 100%가 이 크기
@@ -41,8 +61,8 @@ export class GameAudio {
     this.diving = false
     this.charge = null
     const unlock = () => this.unlock()
-    addEventListener('pointerdown', unlock, { capture: true })
-    addEventListener('keydown', unlock, { capture: true })
+    // 아이폰 Safari는 손을 뗄 때(touchend)·클릭에서만 소리를 켜 주기도 해서 여러 곳에서 시도
+    for (const ev of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(ev, unlock, { capture: true })
     addEventListener('keydown', (e) => {
       if (e.code === 'KeyM' && !e.repeat) this.setMuted(!this.muted)
     })
@@ -55,7 +75,8 @@ export class GameAudio {
 
   unlock() {
     if (this.ctx) {
-      if (this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume()
+      // (아이폰은 전화 등으로 'interrupted'가 되기도 함)
+      if (this.ctx.state !== 'running' && !document.hidden) this.ctx.resume().catch(() => {})
       return
     }
     const AC = window.AudioContext || window.webkitAudioContext
@@ -103,13 +124,32 @@ export class GameAudio {
     bus.gain.setTargetAtTime((kind === 'music' ? MUSIC_SCALE : 1) * this.volume[kind], this.ctx.currentTime, 0.05)
   }
 
+  // url은 .ogg. 이 브라우저가 ogg를 못 읽으면(아이폰 Safari 등) 같은 이름의 .mp3로 (scripts/make-mp3.mjs가 만듦).
+  // 읽을 수 있다고 해 놓고 못 푸는 경우도 있어서, 실패하면 다른 쪽도 시도
   async fetchBuffer(url) {
+    const mp3 = url.replace(/\.ogg$/, '.mp3')
+    for (const u of OGG_OK ? [url, mp3] : [mp3, url]) {
+      const buf = await this.fetchOne(u)
+      if (buf) {
+        // mp3는 앞에 약 25ms 지연이 붙음 → 그만큼 건너뛰고 재생 (반복 곡 이음매가 튀지 않게, 반응도 빠르게)
+        buf.lead = u === mp3 ? MP3_DELAY : 0
+        return buf
+      }
+    }
+    return null
+  }
+
+  async fetchOne(url) {
     try {
       const res = await fetch(url)
       // 없는 파일은 개발 서버가 index.html(200)을 돌려주기도 함
       if (!res.ok || (res.headers.get('content-type') || '').includes('text/html')) return null
       const data = await res.arrayBuffer()
-      return await this.ctx.decodeAudioData(data)
+      // (옛 Safari는 decodeAudioData가 Promise를 안 돌려줌 → 콜백 방식)
+      return await new Promise((ok, fail) => {
+        const p = this.ctx.decodeAudioData(data, ok, fail)
+        p?.then?.(ok, fail)
+      })
     } catch {
       return null
     }
@@ -145,17 +185,17 @@ export class GameAudio {
     if (amb) {
       const s = ctx.createBufferSource()
       s.buffer = amb
-      s.loop = true
+      loopRange(s, amb, BED_LEN.ambience)
       const g = ctx.createGain()
       g.gain.value = 0.35
       s.connect(g).connect(this.sfxBus)
-      s.start()
+      s.start(0, amb.lead)
     }
     const rush = this.buffers.get('rush')?.[0]
     if (rush) {
       const s = ctx.createBufferSource()
       s.buffer = rush
-      s.loop = true
+      loopRange(s, rush, BED_LEN.rush)
       this.rushFilter = ctx.createBiquadFilter()
       this.rushFilter.type = 'lowpass'
       this.rushFilter.frequency.value = 300
@@ -163,7 +203,7 @@ export class GameAudio {
       this.rushGain.gain.value = 0
       this.rushSrc = s
       s.connect(this.rushFilter).connect(this.rushGain).connect(this.sfxBus)
-      s.start()
+      s.start(0, rush.lead)
     }
   }
 
@@ -189,16 +229,12 @@ export class GameAudio {
     }
     const src = ctx.createBufferSource()
     src.buffer = buf
-    if (m.loop) {
-      src.loop = true
-      src.loopStart = 0
-      src.loopEnd = Math.min(m.loop, buf.duration)
-    }
+    if (m.loop) loopRange(src, buf, m.loop)
     const gain = ctx.createGain()
     gain.gain.setValueAtTime(0.0001, now)
     gain.gain.linearRampToValueAtTime(m.gain, now + (name === 'finish' ? 0.05 : 1.2))
     src.connect(gain).connect(this.musicBus)
-    src.start(now)
+    src.start(now, buf.lead)
     this.music = { name, src, gain }
     if (!m.loop) {
       src.onended = () => {
@@ -221,7 +257,7 @@ export class GameAudio {
     const g = ctx.createGain()
     g.gain.value = (SFX[name] ?? 0.5) * gain
     src.connect(g).connect(this.sfxBus)
-    src.start()
+    src.start(0, src.buffer.lead || 0)
     return { src, gain: g }
   }
 
