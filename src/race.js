@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { getItem, setItem } from './storage.js'
 
 const BEST_KEY = 'octopusman.best'
 
@@ -84,7 +85,7 @@ export class Race {
       return g
     })
     this.suck = null // 빨려 오는 중: { t, vel }
-    this.best = Number(localStorage.getItem(BEST_KEY)) || 0
+    this.best = Number(getItem(BEST_KEY)) || 0
     this.reset()
   }
 
@@ -199,7 +200,7 @@ export class Race {
       const isBest = !this.best || this.time < this.best
       if (isBest) {
         this.best = this.time
-        localStorage.setItem(BEST_KEY, String(this.time))
+        setItem(BEST_KEY, String(this.time))
       }
       onToast(isBest ? `완주! 최고 기록 ${fmt(this.time)}` : `완주! ${fmt(this.time)}`, 3500)
     } else onToast(`진주 ${this.next} / ${this.points.length}`, 700)

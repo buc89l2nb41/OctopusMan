@@ -2,6 +2,7 @@
 // 브라우저는 사람이 한 번 누르기 전에는 소리를 못 내므로, 첫 클릭·키에서 켭니다.
 // 효과음 파일은 public/audio/sfx/<이름>.ogg (번갈아 낼 것은 <이름>_2.ogg …). 없는 파일은 조용히 건너뜀.
 // M 키로 소리 끄고 켜기, 소리 창(V 키·메인 화면 [소리])에서 배경음·효과음 크기 (둘 다 저장됨).
+import { getItem, setItem } from './storage.js'
 
 const MUSIC = {
   // loop = 곡 설계의 루프 길이(초, loop.json). ogg 끝의 덧붙은 샘플을 건너뛰려고 정확히 지정
@@ -25,10 +26,10 @@ const RUSH_MAX = 0.2 // 물살 소리 최대 크기 (예전 0.75는 점프할 �
 export class GameAudio {
   constructor() {
     this.ctx = null
-    this.muted = localStorage.getItem(MUTE_KEY) === '1'
+    this.muted = getItem(MUTE_KEY) === '1'
     this.volume = { music: 1, sfx: 1 }
     try {
-      const v = JSON.parse(localStorage.getItem(VOL_KEY) || '{}')
+      const v = JSON.parse(getItem(VOL_KEY) || '{}')
       for (const k of ['music', 'sfx']) if (Number.isFinite(v[k])) this.volume[k] = Math.min(1, Math.max(0, v[k]))
     } catch {
       // 저장값이 깨졌으면 기본값
@@ -86,7 +87,7 @@ export class GameAudio {
 
   setMuted(m) {
     this.muted = m
-    localStorage.setItem(MUTE_KEY, m ? '1' : '0')
+    setItem(MUTE_KEY, m ? '1' : '0')
     if (this.ctx) this.master.gain.setTargetAtTime(m ? 0 : 1, this.ctx.currentTime, 0.05)
     document.body.classList.toggle('muted', m)
     this.onMute?.(m)
@@ -96,7 +97,7 @@ export class GameAudio {
   setVolume(kind, v) {
     if (!(kind in this.volume)) return
     this.volume[kind] = Math.min(1, Math.max(0, v))
-    localStorage.setItem(VOL_KEY, JSON.stringify(this.volume))
+    setItem(VOL_KEY, JSON.stringify(this.volume))
     if (!this.ctx) return
     const bus = kind === 'music' ? this.musicBus : this.sfxBus
     bus.gain.setTargetAtTime((kind === 'music' ? MUSIC_SCALE : 1) * this.volume[kind], this.ctx.currentTime, 0.05)
