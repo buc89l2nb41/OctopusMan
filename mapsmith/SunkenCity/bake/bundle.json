@@ -1,0 +1,946 @@
+{
+ "format": "mapsmith-bundle",
+ "version": 1,
+ "name": "octopusm_1",
+ "sceneHash": "938fd403",
+ "profile": "walker",
+ "style": "toon-soft",
+ "units": "m",
+ "axes": {
+  "up": "+Y",
+  "handedness": "right",
+  "note": "glTF 축 그대로. 언리얼 5.4 glTF 가져오기: (x, y, z) m → (x, z, y) × 100 cm, 세로축 회전은 부호가 바뀜 (2026-11-30 측정, docs/BUNDLE.md)"
+ },
+ "files": {
+  "lods": [
+   {
+    "file": "map_lod0.glb",
+    "cell_m": 0,
+    "tris": 57779
+   },
+   {
+    "file": "map_lod1.glb",
+    "cell_m": 1.2,
+    "tris": 28124
+   },
+   {
+    "file": "map_lod2.glb",
+    "cell_m": 3,
+    "tris": 15499
+   }
+  ],
+  "textures": [],
+  "props": "props.glb",
+  "instances": "instances.json",
+  "collision": "collision.glb",
+  "colliders": "colliders.json",
+  "full": "baked_full.glb",
+  "palette": "palette.png",
+  "markers": "markers.json",
+  "look": {
+   "code": "look.js",
+   "values": "look.json"
+  },
+  "scene": "scene.json",
+  "report": "bake.json"
+ },
+ "statics": [
+  {
+   "name": "solid:building:vc",
+   "bounds_m": {
+    "min": [
+     -79.325,
+     0,
+     -79.325
+    ],
+    "max": [
+     79.325,
+     89.081,
+     78.75
+    ]
+   },
+   "role": "solid",
+   "mat": "building",
+   "glow": false,
+   "vertexColor": true,
+   "parts": [
+    "district_center"
+   ],
+   "trisPerLod": [
+    9035,
+    4740,
+    2530
+   ]
+  },
+  {
+   "name": "solid:buildingDark",
+   "bounds_m": {
+    "min": [
+     -72.307,
+     34.825,
+     -73.31
+    ],
+    "max": [
+     75.43,
+     88.936,
+     76.896
+    ]
+   },
+   "role": "solid",
+   "mat": "buildingDark",
+   "glow": false,
+   "vertexColor": false,
+   "parts": [
+    "district_center"
+   ],
+   "trisPerLod": [
+    84,
+    84,
+    84
+   ]
+  },
+  {
+   "name": "dress:building:vc",
+   "bounds_m": {
+    "min": [
+     -61.665,
+     63.342,
+     -57.189
+    ],
+    "max": [
+     -48.036,
+     78.979,
+     -14.116
+    ]
+   },
+   "role": "dress",
+   "mat": "building",
+   "glow": false,
+   "vertexColor": true,
+   "parts": [
+    "district_center"
+   ],
+   "trisPerLod": [
+    24,
+    4,
+    4
+   ]
+  },
+  {
+   "name": "solid:lamp:vc",
+   "bounds_m": {
+    "min": [
+     -76.6,
+     7.031,
+     -76.55
+    ],
+    "max": [
+     60.66,
+     32.464,
+     67.9
+    ]
+   },
+   "role": "solid",
+   "mat": "lamp",
+   "glow": false,
+   "vertexColor": true,
+   "parts": [
+    "district_center"
+   ],
+   "trisPerLod": [
+    84,
+    36,
+    28
+   ]
+  },
+  {
+   "name": "solid:rock:vc",
+   "bounds_m": {
+    "min": [
+     -236.338,
+     -38.444,
+     -237.049
+    ],
+    "max": [
+     236.934,
+     178.889,
+     236.704
+    ]
+   },
+   "role": "solid",
+   "mat": "rock",
+   "glow": false,
+   "vertexColor": true,
+   "parts": [
+    "district_center",
+    "wall_0a",
+    "wall_0b",
+    "wall_1a",
+    "wall_1b",
+    "wall_2a",
+    "wall_2b",
+    "wall_3a",
+    "wall_3b",
+    "lighthouse",
+    "arches"
+   ],
+   "trisPerLod": [
+    3020,
+    3016,
+    2907
+   ]
+  },
+  {
+   "name": "walk:path:vc",
+   "bounds_m": {
+    "min": [
+     -220,
+     0,
+     -220
+    ],
+    "max": [
+     220,
+     3.915,
+     220
+    ]
+   },
+   "role": "walk",
+   "mat": "path",
+   "glow": false,
+   "vertexColor": true,
+   "parts": [
+    "district_center",
+    "floor_ne",
+    "floor_nw",
+    "floor_se",
+    "floor_sw"
+   ],
+   "trisPerLod": [
+    1800,
+    1800,
+    1800
+   ]
+  },
+  {
+   "name": "solid:ledge:vc",
+   "bounds_m": {
+    "min": [
+     -221,
+     9.721,
+     -228.272
+    ],
+    "max": [
+     228.149,
+     152.98,
+     230.474
+    ]
+   },
+   "role": "solid",
+   "mat": "ledge",
+   "glow": false,
+   "vertexColor": true,
+   "parts": [
+    "wall_0a",
+    "wall_0b",
+    "wall_1a",
+    "wall_1b",
+    "wall_2a",
+    "wall_2b",
+    "wall_3a",
+    "wall_3b"
+   ],
+   "trisPerLod": [
+    1152,
+    1152,
+    1120
+   ]
+  },
+  {
+   "name": "solid:stone:vc",
+   "bounds_m": {
+    "min": [
+     -9.58,
+     7.6,
+     155.615
+    ],
+    "max": [
+     9.58,
+     158.6,
+     174.385
+    ]
+   },
+   "role": "solid",
+   "mat": "stone",
+   "glow": false,
+   "vertexColor": true,
+   "parts": [
+    "lighthouse"
+   ],
+   "trisPerLod": [
+    676,
+    570,
+    514
+   ]
+  },
+  {
+   "name": "dress:lampGlow:vc",
+   "bounds_m": {
+    "min": [
+     -3.906,
+     149.7,
+     161.285
+    ],
+    "max": [
+     3.906,
+     154.5,
+     168.715
+    ]
+   },
+   "role": "dress",
+   "mat": "lampGlow",
+   "glow": true,
+   "vertexColor": true,
+   "parts": [
+    "lighthouse"
+   ],
+   "trisPerLod": [
+    40,
+    40,
+    40
+   ]
+  },
+  {
+   "name": "solid:leaf:vc",
+   "bounds_m": {
+    "min": [
+     -206.738,
+     -0.489,
+     -145.159
+    ],
+    "max": [
+     -113.789,
+     134.634,
+     145.817
+    ]
+   },
+   "role": "solid",
+   "mat": "leaf",
+   "glow": false,
+   "vertexColor": true,
+   "parts": [
+    "kelp"
+   ],
+   "trisPerLod": [
+    11520,
+    6801,
+    2257
+   ]
+  },
+  {
+   "name": "dress:leaf:vc",
+   "bounds_m": {
+    "min": [
+     -214.174,
+     6.228,
+     -155.212
+    ],
+    "max": [
+     -108.535,
+     115.408,
+     153.883
+    ]
+   },
+   "role": "dress",
+   "mat": "leaf",
+   "glow": false,
+   "vertexColor": true,
+   "parts": [
+    "kelp"
+   ],
+   "trisPerLod": [
+    6720,
+    3413,
+    1731
+   ]
+  },
+  {
+   "name": "solid:plank:vc",
+   "bounds_m": {
+    "min": [
+     112.642,
+     -4.08,
+     -119.629
+    ],
+    "max": [
+     217.078,
+     17.468,
+     144.712
+    ]
+   },
+   "role": "solid",
+   "mat": "plank",
+   "glow": false,
+   "vertexColor": true,
+   "parts": [
+    "graveyard"
+   ],
+   "trisPerLod": [
+    456,
+    450,
+    384
+   ]
+  },
+  {
+   "name": "solid:beam:vc",
+   "bounds_m": {
+    "min": [
+     139.113,
+     -0.442,
+     -106.291
+    ],
+    "max": [
+     197.924,
+     43.164,
+     126.587
+    ]
+   },
+   "role": "solid",
+   "mat": "beam",
+   "glow": false,
+   "vertexColor": true,
+   "parts": [
+    "graveyard"
+   ],
+   "trisPerLod": [
+    416,
+    167,
+    55
+   ]
+  },
+  {
+   "name": "dress:flowerPink:vc",
+   "bounds_m": {
+    "min": [
+     -151.663,
+     -1.812,
+     -211.715
+    ],
+    "max": [
+     148.485,
+     19.286,
+     207.669
+    ]
+   },
+   "role": "dress",
+   "mat": "flowerPink",
+   "glow": false,
+   "vertexColor": true,
+   "parts": [
+    "coral_lighthouse",
+    "coral_arches",
+    "coral_e",
+    "coral_w",
+    "coral_n",
+    "coral_s"
+   ],
+   "trisPerLod": [
+    22432,
+    5531,
+    1731
+   ]
+  },
+  {
+   "name": "solid:bushLeaf:vc",
+   "bounds_m": {
+    "min": [
+     -126.168,
+     -2.392,
+     -199.515
+    ],
+    "max": [
+     106.764,
+     4.336,
+     207.177
+    ]
+   },
+   "role": "solid",
+   "mat": "bushLeaf",
+   "glow": false,
+   "vertexColor": true,
+   "parts": [
+    "coral_lighthouse",
+    "coral_arches",
+    "coral_e",
+    "coral_w",
+    "coral_n"
+   ],
+   "trisPerLod": [
+    320,
+    320,
+    314
+   ]
+  }
+ ],
+ "instanceGroups": [],
+ "collision": [
+  {
+   "name": "collision:walk",
+   "role": "walk",
+   "tris": 1800,
+   "use": "보이지 않음, 충돌만. 엔진에서 복잡한 충돌을 단순 충돌로 사용"
+  },
+  {
+   "name": "collision:solid",
+   "role": "solid",
+   "tris": 25640,
+   "use": "보이지 않음, 충돌만. 엔진에서 복잡한 충돌을 단순 충돌로 사용"
+  }
+ ],
+ "materials": {
+  "beam": {
+   "color": "#94643e",
+   "kind": "toon",
+   "glow": false,
+   "paletteUV": null
+  },
+  "building": {
+   "color": "#d3deeb",
+   "kind": "toon",
+   "glow": false,
+   "paletteUV": null
+  },
+  "buildingDark": {
+   "color": "#a7bbd3",
+   "kind": "toon",
+   "glow": false,
+   "paletteUV": [
+    0.1875,
+    0.5
+   ]
+  },
+  "bushLeaf": {
+   "color": "#4fa057",
+   "kind": "toon",
+   "glow": false,
+   "paletteUV": null
+  },
+  "flowerPink": {
+   "color": "#f28fb8",
+   "kind": "toon",
+   "glow": false,
+   "paletteUV": null
+  },
+  "lamp": {
+   "color": "#3d4452",
+   "kind": "toon",
+   "glow": false,
+   "paletteUV": null
+  },
+  "lampGlow": {
+   "color": "#fff3b8",
+   "kind": "glow",
+   "glow": true,
+   "paletteUV": null
+  },
+  "leaf": {
+   "color": "#8acb5c",
+   "kind": "toon",
+   "glow": false,
+   "paletteUV": null
+  },
+  "ledge": {
+   "color": "#b9ad9c",
+   "kind": "toon",
+   "glow": false,
+   "paletteUV": null
+  },
+  "path": {
+   "color": "#ddd3c4",
+   "kind": "toon",
+   "glow": false,
+   "paletteUV": null
+  },
+  "plank": {
+   "color": "#c8945e",
+   "kind": "toon",
+   "glow": false,
+   "paletteUV": null
+  },
+  "rock": {
+   "color": "#a8a39b",
+   "kind": "toon",
+   "glow": false,
+   "paletteUV": null
+  },
+  "stone": {
+   "color": "#bdb3a6",
+   "kind": "toon",
+   "glow": false,
+   "paletteUV": null
+  }
+ },
+ "shading": {
+  "model": "toon 3단 + 잉크 외곽선",
+  "note": "three.js 게임은 files.look을 불러오면 에디터와 같은 화면이 됩니다. 다른 엔진은 look.json의 값을 참고해 직접 그립니다. 색은 팔레트 칸(UV) 또는 꼭짓점 색(lava 등)."
+ },
+ "expect": {
+  "staticMeshes": 15,
+  "instanceGroups": 0,
+  "instances": 0,
+  "trisPerLodStatic": [
+   57779,
+   28124,
+   15499
+  ],
+  "collisionTris": 27440,
+  "colliders": 320,
+  "staticBounds_m": {
+   "min": [
+    -236.338,
+    -38.444,
+    -237.049
+   ],
+   "max": [
+    236.934,
+    178.889,
+    236.704
+   ]
+  },
+  "instanceBounds_m": {
+   "min": [
+    null,
+    null,
+    null
+   ],
+   "max": [
+    null,
+    null,
+    null
+   ]
+  },
+  "standSamples_m": [
+   [
+    -216,
+    1.753,
+    -121
+   ],
+   [
+    -210,
+    3.373,
+    10
+   ],
+   [
+    -204,
+    3.691,
+    -18
+   ],
+   [
+    -198,
+    3.35,
+    -30
+   ],
+   [
+    -192,
+    2.26,
+    -59
+   ],
+   [
+    -186,
+    3.063,
+    -7
+   ],
+   [
+    -180,
+    1.549,
+    40
+   ],
+   [
+    -174,
+    1.429,
+    40
+   ],
+   [
+    -168,
+    1.545,
+    38
+   ],
+   [
+    -162,
+    1.989,
+    70
+   ],
+   [
+    -156,
+    1.432,
+    53
+   ],
+   [
+    -150,
+    2.348,
+    120
+   ],
+   [
+    -144,
+    3.373,
+    193
+   ],
+   [
+    -137,
+    1.974,
+    -131
+   ],
+   [
+    -131,
+    1.02,
+    -26
+   ],
+   [
+    -125,
+    0.588,
+    -4
+   ],
+   [
+    -119,
+    0.306,
+    72
+   ],
+   [
+    -113,
+    0.405,
+    118
+   ],
+   [
+    -107,
+    0.063,
+    112
+   ],
+   [
+    -101,
+    0.9,
+    130
+   ],
+   [
+    -95,
+    2.343,
+    200
+   ],
+   [
+    -88,
+    2.487,
+    -181
+   ],
+   [
+    -82,
+    2.385,
+    -161
+   ],
+   [
+    -75,
+    1.742,
+    -219
+   ],
+   [
+    -68,
+    2.608,
+    212
+   ],
+   [
+    -60,
+    2.678,
+    202
+   ],
+   [
+    -51,
+    0.241,
+    -118
+   ],
+   [
+    -43,
+    0.099,
+    112
+   ],
+   [
+    -35,
+    0,
+    -17
+   ],
+   [
+    -29,
+    2.459,
+    196
+   ],
+   [
+    -22,
+    0,
+    -43
+   ],
+   [
+    -13,
+    3.108,
+    -185
+   ],
+   [
+    -4,
+    1.044,
+    -134
+   ],
+   [
+    4,
+    2.501,
+    220
+   ],
+   [
+    14,
+    0.735,
+    -128
+   ],
+   [
+    23,
+    2.705,
+    -208
+   ],
+   [
+    30,
+    2.359,
+    -215
+   ],
+   [
+    36,
+    0,
+    10
+   ],
+   [
+    44,
+    0.478,
+    123
+   ],
+   [
+    53,
+    0,
+    -82
+   ],
+   [
+    62,
+    1.71,
+    -139
+   ],
+   [
+    70,
+    2.148,
+    220
+   ],
+   [
+    79,
+    0,
+    38
+   ],
+   [
+    85,
+    1.348,
+    136
+   ],
+   [
+    91,
+    2.678,
+    171
+   ],
+   [
+    98,
+    1.018,
+    -128
+   ],
+   [
+    104,
+    0,
+    -45
+   ],
+   [
+    110,
+    0,
+    57
+   ],
+   [
+    116,
+    2.432,
+    156
+   ],
+   [
+    122,
+    3.4,
+    195
+   ],
+   [
+    129,
+    1.907,
+    -203
+   ],
+   [
+    136,
+    1.868,
+    -205
+   ],
+   [
+    142,
+    2.844,
+    174
+   ],
+   [
+    149,
+    2.48,
+    170
+   ],
+   [
+    156,
+    3.029,
+    41
+   ],
+   [
+    163,
+    2.125,
+    -13
+   ],
+   [
+    170,
+    2.435,
+    -9
+   ],
+   [
+    177,
+    2.126,
+    -54
+   ],
+   [
+    183,
+    3.425,
+    201
+   ],
+   [
+    190,
+    2.727,
+    -18
+   ],
+   [
+    196,
+    1.679,
+    132
+   ],
+   [
+    203,
+    2.178,
+    -116
+   ],
+   [
+    209,
+    2.39,
+    167
+   ],
+   [
+    216,
+    3.283,
+    15
+   ]
+  ],
+  "standTolerance_m": 0.12
+ },
+ "markers": 30
+}

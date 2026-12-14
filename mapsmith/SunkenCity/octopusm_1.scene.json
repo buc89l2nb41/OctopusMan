@@ -1,0 +1,538 @@
+{
+  "name": "octopusm_1",
+  "title": "SunkenCity",
+  "profile": "walker",
+  "parts": [
+    {
+      "id": "district_center",
+      "part": "askoctopusm1SunkenDistrict",
+      "params": {
+        "blocksX": 3,
+        "blocksZ": 3,
+        "blockSize": 40,
+        "street": 18,
+        "minGap": 12,
+        "hMin": 25,
+        "hMax": 110,
+        "centerTall": 0.6,
+        "bridges": 5,
+        "broken": 0.35,
+        "detail": 1,
+        "rubble": 18,
+        "floor": true
+      },
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "floor_ne",
+      "part": "askoctopusm1SeaFloor",
+      "params": {
+        "tile": 110,
+        "ox": 110,
+        "oz": 110,
+        "hole": 87,
+        "flat": 110,
+        "amp": 5,
+        "cells": 14,
+        "bounds": 220
+      },
+      "at": [
+        110,
+        0,
+        110
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "floor_nw",
+      "part": "askoctopusm1SeaFloor",
+      "params": {
+        "tile": 110,
+        "ox": -110,
+        "oz": 110,
+        "hole": 87,
+        "flat": 110,
+        "amp": 5,
+        "cells": 14,
+        "bounds": 0
+      },
+      "at": [
+        -110,
+        0,
+        110
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "floor_se",
+      "part": "askoctopusm1SeaFloor",
+      "params": {
+        "tile": 110,
+        "ox": 110,
+        "oz": -110,
+        "hole": 87,
+        "flat": 110,
+        "amp": 5,
+        "cells": 14,
+        "bounds": 0
+      },
+      "at": [
+        110,
+        0,
+        -110
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "floor_sw",
+      "part": "askoctopusm1SeaFloor",
+      "params": {
+        "tile": 110,
+        "ox": -110,
+        "oz": -110,
+        "hole": 87,
+        "flat": 110,
+        "amp": 5,
+        "cells": 14,
+        "bounds": 0
+      },
+      "at": [
+        -110,
+        0,
+        -110
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "wall_0a",
+      "part": "askoctopusm1CliffWall",
+      "params": {
+        "side": 0,
+        "along": -117,
+        "length": 234,
+        "R": 220,
+        "thick": 14,
+        "height": 180,
+        "rough": 0.5,
+        "slabs": 8,
+        "ledges": 12
+      },
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "wall_0b",
+      "part": "askoctopusm1CliffWall",
+      "params": {
+        "side": 0,
+        "along": 117,
+        "length": 234,
+        "R": 220,
+        "thick": 14,
+        "height": 180,
+        "rough": 0.5,
+        "slabs": 8,
+        "ledges": 12
+      },
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "wall_1a",
+      "part": "askoctopusm1CliffWall",
+      "params": {
+        "side": 1,
+        "along": -117,
+        "length": 234,
+        "R": 220,
+        "thick": 14,
+        "height": 180,
+        "rough": 0.5,
+        "slabs": 8,
+        "ledges": 12
+      },
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "wall_1b",
+      "part": "askoctopusm1CliffWall",
+      "params": {
+        "side": 1,
+        "along": 117,
+        "length": 234,
+        "R": 220,
+        "thick": 14,
+        "height": 180,
+        "rough": 0.5,
+        "slabs": 8,
+        "ledges": 12
+      },
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "wall_2a",
+      "part": "askoctopusm1CliffWall",
+      "params": {
+        "side": 2,
+        "along": -117,
+        "length": 234,
+        "R": 220,
+        "thick": 14,
+        "height": 180,
+        "rough": 0.5,
+        "slabs": 8,
+        "ledges": 12
+      },
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "wall_2b",
+      "part": "askoctopusm1CliffWall",
+      "params": {
+        "side": 2,
+        "along": 117,
+        "length": 234,
+        "R": 220,
+        "thick": 14,
+        "height": 180,
+        "rough": 0.5,
+        "slabs": 8,
+        "ledges": 12
+      },
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "wall_3a",
+      "part": "askoctopusm1CliffWall",
+      "params": {
+        "side": 3,
+        "along": -117,
+        "length": 234,
+        "R": 220,
+        "thick": 14,
+        "height": 180,
+        "rough": 0.5,
+        "slabs": 8,
+        "ledges": 12
+      },
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "wall_3b",
+      "part": "askoctopusm1CliffWall",
+      "params": {
+        "side": 3,
+        "along": 117,
+        "length": 234,
+        "R": 220,
+        "thick": 14,
+        "height": 180,
+        "rough": 0.5,
+        "slabs": 8,
+        "ledges": 12
+      },
+      "at": [
+        0,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "lighthouse",
+      "part": "askoctopusm1Lighthouse",
+      "params": {
+        "height": 140,
+        "radius": 9,
+        "island": 32,
+        "stripes": 7,
+        "rocks": 12
+      },
+      "at": [
+        0,
+        0,
+        165
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "kelp",
+      "part": "askoctopusm1KelpForest",
+      "params": {
+        "sizeX": 90,
+        "sizeZ": 290,
+        "count": 80,
+        "hMin": 45,
+        "hMax": 135,
+        "girth": 1.3,
+        "sway": 0.5,
+        "leaves": 7
+      },
+      "at": [
+        -160,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "graveyard",
+      "part": "askoctopusm1ShipGraveyard",
+      "params": {
+        "sizeX": 100,
+        "sizeZ": 290,
+        "wrecks": 4,
+        "lenMin": 55,
+        "lenMax": 90,
+        "masts": 2,
+        "crates": 14
+      },
+      "at": [
+        160,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "arches",
+      "part": "askoctopusm1RockArches",
+      "params": {
+        "sizeX": 300,
+        "sizeZ": 90,
+        "arches": 4,
+        "archR": 32,
+        "pillars": 16,
+        "pillarH": 90
+      },
+      "at": [
+        0,
+        0,
+        -165
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "coral_lighthouse",
+      "part": "askoctopusm1CoralGarden",
+      "params": {
+        "sizeX": 140,
+        "sizeZ": 80,
+        "count": 26,
+        "avoid": 38,
+        "scale": 2.2,
+        "palette": 0
+      },
+      "at": [
+        0,
+        0,
+        165
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "coral_arches",
+      "part": "askoctopusm1CoralGarden",
+      "params": {
+        "sizeX": 300,
+        "sizeZ": 90,
+        "count": 26,
+        "avoid": 0,
+        "scale": 2.2,
+        "palette": 1
+      },
+      "at": [
+        0,
+        0,
+        -165
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "coral_e",
+      "part": "askoctopusm1CoralGarden",
+      "params": {
+        "sizeX": 16,
+        "sizeZ": 190,
+        "count": 12,
+        "avoid": 0,
+        "scale": 1.7,
+        "palette": 2
+      },
+      "at": [
+        98,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "coral_w",
+      "part": "askoctopusm1CoralGarden",
+      "params": {
+        "sizeX": 16,
+        "sizeZ": 190,
+        "count": 12,
+        "avoid": 0,
+        "scale": 1.7,
+        "palette": 0
+      },
+      "at": [
+        -98,
+        0,
+        0
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "coral_n",
+      "part": "askoctopusm1CoralGarden",
+      "params": {
+        "sizeX": 190,
+        "sizeZ": 16,
+        "count": 12,
+        "avoid": 0,
+        "scale": 1.7,
+        "palette": 1
+      },
+      "at": [
+        0,
+        0,
+        -98
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "coral_s",
+      "part": "askoctopusm1CoralGarden",
+      "params": {
+        "sizeX": 190,
+        "sizeZ": 16,
+        "count": 12,
+        "avoid": 0,
+        "scale": 1.7,
+        "palette": 2
+      },
+      "at": [
+        0,
+        0,
+        98
+      ],
+      "yaw": 0
+    }
+  ],
+  "views": {
+    "hero": {
+      "pos": [
+        330,
+        260,
+        380
+      ],
+      "look": [
+        0,
+        30,
+        0
+      ],
+      "fov": 50
+    },
+    "play": {
+      "pos": [
+        60,
+        70,
+        60
+      ],
+      "look": [
+        0,
+        60,
+        160
+      ],
+      "fov": 60
+    },
+    "top": {
+      "pos": [
+        0.01,
+        620,
+        0.01
+      ],
+      "look": [
+        0,
+        0,
+        0
+      ],
+      "fov": 45
+    },
+    "edge": {
+      "pos": [
+        30,
+        70,
+        -100
+      ],
+      "look": [
+        0,
+        25,
+        -175
+      ],
+      "fov": 65
+    }
+  },
+  "notes": [
+    {
+      "text": "OctopusMan 시험: 잠긴 시내 3×3 블록 (블록 40m, 길 18m). 문어는 모든 면에 붙으므로 빌딩은 solid, 바닥만 walk."
+    },
+    {
+      "text": "맵 밖으로 못 떨어지게 분지 절벽(안쪽 반 너비 100m, 높이 175m > 수면 160m)으로 사방을 막음. 도시 바닥 끝(87m)~절벽 사이는 모래. 절벽·바위 턱도 붙고 스윙하는 면."
+    },
+    {
+      "text": "맵 넓힘(2026-12-14): 440 m 네모 분지. 가운데 잠긴 시내, 남(+Z) 등대 시작, 서(-X) 해초 숲, 동(+X) 난파선 무덤, 북(-Z) 바위 아치. 테두리 절벽 높이 180 m(수면 160 m보다 높음)."
+    }
+  ],
+  "format": 1,
+  "units": "m",
+  "style": "toon-soft",
+  "seed": 1,
+  "assets": {},
+  "look": {
+    "fogColor": "#3f8f99",
+    "skyLow": "#2a6f80",
+    "skyMid": "#4fa3a8",
+    "skyHigh": "#c9f2e3"
+  }
+}

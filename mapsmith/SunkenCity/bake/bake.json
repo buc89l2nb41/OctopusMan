@@ -1,0 +1,72 @@
+{
+  "scene": "octopusm_1",
+  "hash": "938fd403",
+  "profile": "walker",
+  "settings": {
+    "lodCells": [
+      0,
+      1.2,
+      3
+    ],
+    "assetLodRel": [
+      0,
+      0.12,
+      0.3
+    ],
+    "collisionCell": 0.2,
+    "collisionCellSolid": 0.6,
+    "collisionMargin": 2,
+    "collisionTolerance": 0.12,
+    "probeStep": 1,
+    "lodFeatureRel": 0.5
+  },
+  "before": {
+    "meshes": 46,
+    "drawCalls": 92,
+    "tris": 57884
+  },
+  "after": {
+    "staticMeshes": 15,
+    "instanceGroups": 0,
+    "instances": 0,
+    "drawCalls": 15,
+    "trisPerLod": [
+      57779,
+      28124,
+      15499
+    ],
+    "collisionTris": 27440,
+    "collisionDroppedTris": 479,
+    "paletteBytes": 2048,
+    "materials": 1,
+    "colliders": 320
+  },
+  "collisionMatch": {
+    "probes": 165777,
+    "holes": 0,
+    "maxDevM": 0,
+    "meanDevM": 0,
+    "tolerance": 0.12,
+    "pass": true,
+    "worst": []
+  },
+  "ms": 806.4,
+  "files": {
+    "palette.png": 95,
+    "map_lod0.glb": 7642016,
+    "map_lod1.glb": 3727524,
+    "map_lod2.glb": 2060968,
+    "props.glb": 552,
+    "instances.json": 82,
+    "collision.glb": 1977036,
+    "colliders.json": 103420,
+    "baked_full.glb": 7642012,
+    "markers.json": 3821,
+    "scene.json": 9170,
+    "look.json": 2528,
+    "look.js": 14351,
+    "textures.js": 9940,
+    "lavashader.js": 3637
+  },
+  "writeMs": 954.9
+}

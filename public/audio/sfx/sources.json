@@ -1,0 +1,269 @@
+{
+  "note": "fal.ai로 만든 효과음 파일의 출처입니다. 모델의 이용 조건을 따릅니다.",
+  "sources": [
+    {
+      "file": "attach_1",
+      "sound": "attach",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a single wet rubbery suction cup pop, an octopus sucker sticking onto stone underwater, short, close, muffled, no music",
+      "requestId": "01a2750d-09a0-7332-ae9d-32d1815fe4ef",
+      "date": "2026-12-14",
+      "job": "20261214-145511-attach-f61s",
+      "n": 2,
+      "seconds": 0.6
+    },
+    {
+      "file": "attach_2",
+      "sound": "attach",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a single wet rubbery suction cup pop, an octopus sucker sticking onto stone underwater, short, close, muffled, no music",
+      "requestId": "01a2750c-f222-7471-8548-643e3f3d7b0b",
+      "date": "2026-12-14",
+      "job": "20261214-145511-attach-f61s",
+      "n": 1,
+      "seconds": 0.6
+    },
+    {
+      "file": "release_1",
+      "sound": "release",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a soft wet suction cup unsticking and peeling off a surface underwater, short squelchy release, close, no music",
+      "requestId": "01a2750d-59d7-7353-aa00-379b9e285336",
+      "date": "2026-12-14",
+      "job": "20261214-145532-release-2oby",
+      "n": 2,
+      "seconds": 0.48
+    },
+    {
+      "file": "release_2",
+      "sound": "release",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a soft wet suction cup unsticking and peeling off a surface underwater, short squelchy release, close, no music",
+      "requestId": "01a2750d-453e-7832-bf7a-276fe832fd19",
+      "date": "2026-12-14",
+      "job": "20261214-145532-release-2oby",
+      "n": 1,
+      "seconds": 0.48
+    },
+    {
+      "file": "sling_1",
+      "sound": "sling",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a powerful underwater whoosh as something launches fast through water, bubbly rushing swoosh, muffled, no music",
+      "requestId": "01a2750d-6f25-7980-a8d2-02f2c63db334",
+      "date": "2026-12-14",
+      "job": "20261214-145543-sling-lsk2",
+      "n": 1,
+      "seconds": 1
+    },
+    {
+      "file": "sling_2",
+      "sound": "sling",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a powerful underwater whoosh as something launches fast through water, bubbly rushing swoosh, muffled, no music",
+      "requestId": "01a2750d-8284-7e00-abd3-a4487c41cf1b",
+      "date": "2026-12-14",
+      "job": "20261214-145543-sling-lsk2",
+      "n": 2,
+      "seconds": 1
+    },
+    {
+      "file": "charge_1",
+      "sound": "charge",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a thick rubber band slowly stretching tighter, creaky elastic tension building, underwater muffled, no music",
+      "requestId": "01a2750d-9ec2-7123-bf0b-25a4f3137ea3",
+      "date": "2026-12-14",
+      "job": "20261214-145555-charge-zacb",
+      "n": 1,
+      "seconds": 1.2
+    },
+    {
+      "file": "jump_1",
+      "sound": "jump",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a quick short soft underwater swish of a body kicking off through water, small bubbles, gentle and quiet, no music",
+      "requestId": "01a2750d-f097-7842-ab08-dcc2e06cc014",
+      "date": "2026-12-14",
+      "job": "20261214-145616-jump-en78",
+      "n": 1,
+      "seconds": 0.6802
+    },
+    {
+      "file": "jump_2",
+      "sound": "jump",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a quick short soft underwater swish of a body kicking off through water, small bubbles, gentle and quiet, no music",
+      "requestId": "01a2750d-fed2-7842-af26-561c98eafbec",
+      "date": "2026-12-14",
+      "job": "20261214-145616-jump-en78",
+      "n": 2,
+      "seconds": 0.6802
+    },
+    {
+      "file": "ink_1",
+      "sound": "ink",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "an octopus squirting a jet of ink underwater, a soft pressurized liquid burst with gurgling bubbles, muffled, no music",
+      "requestId": "01a2750e-3238-72e0-b2ed-8168a774074f",
+      "date": "2026-12-14",
+      "job": "20261214-145633-ink-ye6b",
+      "n": 1,
+      "seconds": 1
+    },
+    {
+      "file": "ink_2",
+      "sound": "ink",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "an octopus squirting a jet of ink underwater, a soft pressurized liquid burst with gurgling bubbles, muffled, no music",
+      "requestId": "01a2750e-40c4-7951-9c28-621b75ecfa61",
+      "date": "2026-12-14",
+      "job": "20261214-145633-ink-ye6b",
+      "n": 2,
+      "seconds": 1
+    },
+    {
+      "file": "dive_1",
+      "sound": "dive",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a fast downward underwater swoosh, deep muffled water rush descending in pitch, soft, no music",
+      "requestId": "01a2750e-7690-7312-afb7-7de023b1812e",
+      "date": "2026-12-14",
+      "job": "20261214-145650-dive-4cc4",
+      "n": 1,
+      "seconds": 0.8
+    },
+    {
+      "file": "land_1",
+      "sound": "land",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a soft body landing on sandy ground underwater, a gentle muffled thump followed by a soft puff of sand, audible and clear, no music",
+      "requestId": "01a27511-3352-7931-93ca-45ebedb4e739",
+      "date": "2026-12-14",
+      "job": "20261214-145950-land-00s1",
+      "n": 1,
+      "seconds": 0.8
+    },
+    {
+      "file": "land_2",
+      "sound": "land",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a soft body landing on sandy ground underwater, a gentle muffled thump followed by a soft puff of sand, audible and clear, no music",
+      "requestId": "01a27511-4780-7853-b571-a904c47eebfe",
+      "date": "2026-12-14",
+      "job": "20261214-145950-land-00s1",
+      "n": 2,
+      "seconds": 0.8
+    },
+    {
+      "file": "land_hard_1",
+      "sound": "land_hard",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a heavy muffled underwater impact, body slamming onto a stone rooftop underwater, deep thump with sand and bubbles, no music",
+      "requestId": "01a2750e-e811-7222-b4ef-51188d1e26d5",
+      "date": "2026-12-14",
+      "job": "20261214-145719-land_hard-dj93",
+      "n": 1,
+      "seconds": 0.8
+    },
+    {
+      "file": "pearl_1",
+      "sound": "pearl",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "collecting a magical pearl underwater, a soft warm glassy shimmer with a gentle airy sparkle tail, subtle and elegant, not cartoonish, no bell ding",
+      "requestId": "01a2750f-1f33-7db1-9c7a-db80ed2711e4",
+      "date": "2026-12-14",
+      "job": "20261214-145734-pearl-9hdv",
+      "n": 1,
+      "seconds": 1.2
+    },
+    {
+      "file": "pearl_suck_1",
+      "sound": "pearl_suck",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a short rising airy shimmer whoosh, soft swirl of water getting pulled in, subtle, no music",
+      "requestId": "01a2750f-7bf7-7812-a7a2-31e409cf7b18",
+      "date": "2026-12-14",
+      "job": "20261214-145757-pearl_suck-ewc6",
+      "n": 1,
+      "seconds": 0.8
+    },
+    {
+      "file": "ui_click_1",
+      "sound": "ui_click",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a soft subtle muted UI click, a tiny soft water drip tap, clean, minimal, quiet",
+      "requestId": "01a2750f-de3a-7440-aee6-fcd0ccfa6aca",
+      "date": "2026-12-14",
+      "job": "20261214-145823-ui_click-j5fu",
+      "n": 1,
+      "seconds": 0.48
+    },
+    {
+      "file": "splash_in_1",
+      "sound": "splash_in",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "diving into the ocean: a soft splash at the surface immediately turning into muffled underwater bubbles rising, cinematic, no music",
+      "requestId": "01a2750f-fed6-7d32-9775-c41980bfed90",
+      "date": "2026-12-14",
+      "job": "20261214-145831-splash_in-u9gc",
+      "n": 1,
+      "seconds": 2
+    },
+    {
+      "file": "step_1",
+      "sound": "step",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a single tiny squeaky suction cup footstep, a short wet rubbery squeak like a small squishy plunger stepping, cute cartoon, soft and quiet, one step only, no music",
+      "requestId": "01a2751a-353d-7b42-8eaf-5f450f4e6424",
+      "date": "2026-12-14",
+      "job": "20261214-150940-step-okli",
+      "n": 1,
+      "seconds": 0.48
+    },
+    {
+      "file": "step_2",
+      "sound": "step",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a single tiny squeaky suction cup footstep, a short wet rubbery squeak like a small squishy plunger stepping, cute cartoon, soft and quiet, one step only, no music",
+      "requestId": "01a2751a-43e5-7df1-988b-52cc0ce02e10",
+      "date": "2026-12-14",
+      "job": "20261214-150940-step-okli",
+      "n": 2,
+      "seconds": 0.48
+    },
+    {
+      "file": "step_3",
+      "sound": "step",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a single tiny squeaky suction cup footstep, a short wet rubbery squeak like a small squishy plunger stepping, cute cartoon, soft and quiet, one step only, no music",
+      "requestId": "01a2751a-4f68-77e0-a781-b12ae5a59e0b",
+      "date": "2026-12-14",
+      "job": "20261214-150940-step-okli",
+      "n": 3,
+      "seconds": 0.48
+    },
+    {
+      "file": "thump_1",
+      "sound": "thump",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a single big punchy body slam impact, a heavy soft body hitting a stone wall hard, deep solid thud with strong mid punch, slightly muffled underwater, cartoon game impact, short, no music",
+      "requestId": "01a27526-426d-7330-a711-5488ee7bbf8c",
+      "date": "2026-12-14",
+      "job": "20261214-152250-thump-k9ln",
+      "n": 1,
+      "seconds": 0.8
+    },
+    {
+      "file": "thump_2",
+      "sound": "thump",
+      "model": "elevenlabs/sound-effects/v3",
+      "prompt": "a single big punchy body slam impact, a heavy soft body hitting a stone wall hard, deep solid thud with strong mid punch, slightly muffled underwater, cartoon game impact, short, no music",
+      "requestId": "01a27526-4fee-7ce1-824a-49be6567551a",
+      "date": "2026-12-14",
+      "job": "20261214-152250-thump-k9ln",
+      "n": 2,
+      "seconds": 0.8
+    }
+  ]
+}

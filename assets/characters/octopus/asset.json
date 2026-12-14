@@ -1,0 +1,20 @@
+{
+  "name": "OctopusHero",
+  "category": "characters",
+  "description": "주인공 문어. 방사형 뼈대(몸통·외투막·팔 8개 × 12마디) + 소켓 뼈 Siphon, EyeSocketL, EyeSocketR.",
+  "current": "v1",
+  "versions": {
+    "v1": {
+      "file": "v1/OctopusHero_clay.glb",
+      "kind": "임시 클레이 모델 (리깅·웨이트 포함, 클립 Crawl·Idle)",
+      "triangles": 20000,
+      "size_m": [2.22, 0.771, 2.22],
+      "source": "Rigsmith export_glb (무료), 설계 rig/octopus-hero.design.json",
+      "check": "rig/check-report.md (전체 검사 통과, 웨이트 새기 0)",
+      "created": "2026-12-14",
+      "paid": false
+    }
+  },
+  "next": "Tripo로 디자인 모델 생성 → Rigsmith import_mesh(base_design = rig/octopus-hero.design.json)로 리깅 → v2",
+  "tripo_prompt": "rig/generation-guide.md, rig/prompt.json, 기준 그림 rig/ref_front.png, rig/ref_side.png"
+}

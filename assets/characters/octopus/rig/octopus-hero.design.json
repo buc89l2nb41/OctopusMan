@@ -1,0 +1,26 @@
+{
+  "name": "OctopusHero",
+  "template": "radial",
+  "style": "clay",
+  "body": {
+    "arms": 8,
+    "armSegments": 12,
+    "armLength": 0.9,
+    "armRadius": 0.048,
+    "taper": 0.82,
+    "bodyRadius": 0.24,
+    "mantleHeight": 1.4,
+    "droop": 0.25
+  },
+  "palette": { "body": "#ff7a4d", "accent": "#ffe3c4" },
+  "parts": [
+    { "id": "EyeL", "bone": "Body", "shape": "ellipsoid", "offset": [0.12, 0.13, 0.18], "size": [0.065, 0.075, 0.05], "color": "#fff6e8", "k": 0.001, "band": 0.001, "mirror": true },
+    { "id": "PupilL", "bone": "Body", "shape": "ellipsoid", "offset": [0.125, 0.13, 0.228], "size": [0.027, 0.042, 0.015], "color": "#10182a", "k": 0.001, "band": 0.001, "mirror": true }
+  ],
+  "bones": [
+    { "name": "Siphon", "parent": "Body", "at": [0, 0.02, -0.22] },
+    { "name": "EyeSocketL", "parent": "Body", "at": [0.12, 0.13, 0.18] },
+    { "name": "EyeSocketR", "parent": "Body", "at": [-0.12, 0.13, 0.18] }
+  ],
+  "targetTriangles": 20000
+}

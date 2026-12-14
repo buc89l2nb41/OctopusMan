@@ -1,0 +1,298 @@
+{
+ "units": "m, Y up (glTF axes)",
+ "note": "이름과 위치만 있는 자리 표시입니다. 동작은 게임 쪽이 정합니다.",
+ "markers": [
+  {
+   "name": "block_0_0",
+   "part": "district_center",
+   "pos_m": [
+    -58,
+    0,
+    -58
+   ],
+   "radius_m": 20
+  },
+  {
+   "name": "block_0_1",
+   "part": "district_center",
+   "pos_m": [
+    -58,
+    0,
+    0
+   ],
+   "radius_m": 20
+  },
+  {
+   "name": "block_0_2",
+   "part": "district_center",
+   "pos_m": [
+    -58,
+    0,
+    58
+   ],
+   "radius_m": 20
+  },
+  {
+   "name": "block_1_0",
+   "part": "district_center",
+   "pos_m": [
+    0,
+    0,
+    -58
+   ],
+   "radius_m": 20
+  },
+  {
+   "name": "block_1_1",
+   "part": "district_center",
+   "pos_m": [
+    0,
+    0,
+    0
+   ],
+   "radius_m": 20
+  },
+  {
+   "name": "block_1_2",
+   "part": "district_center",
+   "pos_m": [
+    0,
+    0,
+    58
+   ],
+   "radius_m": 20
+  },
+  {
+   "name": "block_2_0",
+   "part": "district_center",
+   "pos_m": [
+    58,
+    0,
+    -58
+   ],
+   "radius_m": 20
+  },
+  {
+   "name": "block_2_1",
+   "part": "district_center",
+   "pos_m": [
+    58,
+    0,
+    0
+   ],
+   "radius_m": 20
+  },
+  {
+   "name": "block_2_2",
+   "part": "district_center",
+   "pos_m": [
+    58,
+    0,
+    58
+   ],
+   "radius_m": 20
+  },
+  {
+   "name": "tallest_roof",
+   "part": "district_center",
+   "pos_m": [
+    10,
+    89.081,
+    -48
+   ]
+  },
+  {
+   "name": "basin_inner",
+   "part": "floor_ne",
+   "pos_m": [
+    0,
+    0,
+    0
+   ],
+   "radius_m": 220
+  },
+  {
+   "name": "lighthouse_top",
+   "part": "lighthouse",
+   "pos_m": [
+    7.58,
+    149.6,
+    165
+   ]
+  },
+  {
+   "name": "lighthouse_base",
+   "part": "lighthouse",
+   "pos_m": [
+    0,
+    9.6,
+    165
+   ],
+   "radius_m": 32
+  },
+  {
+   "name": "kelp_center",
+   "part": "kelp",
+   "pos_m": [
+    -160,
+    60.75,
+    0
+   ],
+   "radius_m": 45
+  },
+  {
+   "name": "kelp_a",
+   "part": "kelp",
+   "pos_m": [
+    -160,
+    47.25,
+    -101.5
+   ]
+  },
+  {
+   "name": "kelp_b",
+   "part": "kelp",
+   "pos_m": [
+    -160,
+    74.25,
+    101.5
+   ]
+  },
+  {
+   "name": "wreck_0",
+   "part": "graveyard",
+   "pos_m": [
+    182.467,
+    8.272,
+    -104.622
+   ],
+   "radius_m": 27.57315030437894
+  },
+  {
+   "name": "mast_0",
+   "part": "graveyard",
+   "pos_m": [
+    169.655,
+    25.386,
+    -88.947
+   ]
+  },
+  {
+   "name": "wreck_1",
+   "part": "graveyard",
+   "pos_m": [
+    170.643,
+    12.577,
+    -39.182
+   ],
+   "radius_m": 41.92435305158142
+  },
+  {
+   "name": "mast_1",
+   "part": "graveyard",
+   "pos_m": [
+    147.758,
+    30.79,
+    -52.246
+   ]
+  },
+  {
+   "name": "wreck_2",
+   "part": "graveyard",
+   "pos_m": [
+    168.138,
+    12.368,
+    37.346
+   ],
+   "radius_m": 41.225524427136406
+  },
+  {
+   "name": "mast_2",
+   "part": "graveyard",
+   "pos_m": [
+    151.837,
+    42.982,
+    17.415
+   ]
+  },
+  {
+   "name": "wreck_3",
+   "part": "graveyard",
+   "pos_m": [
+    157.378,
+    8.955,
+    106.148
+   ],
+   "radius_m": 29.850472054677084
+  },
+  {
+   "name": "mast_3",
+   "part": "graveyard",
+   "pos_m": [
+    168.548,
+    33.331,
+    121.109
+   ]
+  },
+  {
+   "name": "graveyard_center",
+   "part": "graveyard",
+   "pos_m": [
+    160,
+    30,
+    0
+   ],
+   "radius_m": 50
+  },
+  {
+   "name": "arch_0",
+   "part": "arches",
+   "pos_m": [
+    -112.5,
+    18.07,
+    -157.839
+   ],
+   "radius_m": 28.222486523834984
+  },
+  {
+   "name": "arch_1",
+   "part": "arches",
+   "pos_m": [
+    -37.5,
+    14.316,
+    -152.497
+   ],
+   "radius_m": 21.437653143328518
+  },
+  {
+   "name": "arch_2",
+   "part": "arches",
+   "pos_m": [
+    37.5,
+    13.726,
+    -156.429
+   ],
+   "radius_m": 21.203916907906773
+  },
+  {
+   "name": "arch_3",
+   "part": "arches",
+   "pos_m": [
+    112.5,
+    18.725,
+    -151.113
+   ],
+   "radius_m": 29.055064709979273
+  },
+  {
+   "name": "arches_center",
+   "part": "arches",
+   "pos_m": [
+    0,
+    19.2,
+    -165
+   ],
+   "radius_m": 45
+  }
+ ]
+}

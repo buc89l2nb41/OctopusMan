@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0e2340" />
+  <title>OctopusMan — 프로토타입</title>
+  <meta name="description" content="문어가 여덟 다리로 잠긴 도시를 스윙하는 3D 레이스 (프로토타입)" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div id="hud">
+    <div class="panel race">
+      <span class="label" id="race-label">진주 레이스</span>
+      <span class="count" id="race-count">0 / 0</span>
+      <time id="race-time">0:00.00</time>
+    </div>
+    <div class="panel stats">
+      <div><span class="k">수심</span><span id="depth">0</span> m</div>
+      <div><span class="k">속도</span><span id="speed">0</span> km/h</div>
+      <div><span class="k">먹물</span><span id="ink">●</span></div>
+    </div>
+    <div id="pointer" class="pointer"><div class="arrow"></div><span id="pointer-dist"></span></div>
+    <div id="reticle-l" class="reticle left"></div>
+    <div id="reticle-r" class="reticle right"></div>
+    <div id="charge"><div id="charge-bar"></div></div>
+    <div id="toast"></div>
+    <!-- 조작법: 평소엔 숨김, H로 켜고 끔 -->
+    <div class="keys">
+      <span><kbd>WASD</kbd> 이동·기어가기</span>
+      <span><kbd>좌클릭</kbd> 왼팔</span>
+      <span><kbd>우클릭</kbd> 오른팔</span>
+      <span><kbd>좌+우클릭</kbd> 새총: 두 팔 다 붙이고 잠깐 기다렸다가 한 팔 놓기</span>
+      <span><kbd>Space</kbd> 점프 · 당겨 날기 · 먹물</span>
+      <span><kbd>Shift</kbd> 빠르게 · 다이브</span>
+      <span><kbd>R</kbd> 처음부터</span>
+      <span><kbd>M</kbd> 소리 끄기·켜기</span>
+      <span><kbd>V</kbd> 소리 크기</span>
+      <span><kbd>H</kbd> 조작법 닫기</span>
+    </div>
+    <div class="keys-hint"><kbd>H</kbd> 조작법</div>
+  </div>
+
+  <!-- 터치 조작 (휴대폰·태블릿에서만 보임) -->
+  <div id="touch" aria-hidden="true">
+    <div id="stick"><i></i></div>
+    <button type="button" class="tbtn arm-l" data-key="KeyJ" data-look="1">왼팔</button>
+    <button type="button" class="tbtn arm-r" data-key="KeyK" data-look="1">오른팔</button>
+    <button type="button" class="tbtn jump" data-key="Space">점프</button>
+    <button type="button" class="tbtn dive" data-key="ShiftLeft">다이브</button>
+    <button type="button" class="tbtn reset" data-key="KeyR" aria-label="처음부터">↺</button>
+    <button type="button" class="tbtn sound" data-key="KeyV" aria-label="소리 크기">♪</button>
+  </div>
+
+  <!-- 소리 창: 배경음·효과음 크기 (메인 화면 [소리], 게임 중 V 키·♪ 버튼) -->
+  <div id="volume" role="dialog" aria-label="소리 크기" hidden>
+    <div class="vol-head"><b>소리</b><button type="button" id="vol-close" aria-label="닫기">✕</button></div>
+    <label><span>배경음</span><input id="vol-music" type="range" min="0" max="100" step="5" /><output id="vol-music-v">100%</output></label>
+    <label><span>효과음</span><input id="vol-sfx" type="range" min="0" max="100" step="5" /><output id="vol-sfx-v">100%</output></label>
+    <button type="button" id="vol-mute" aria-pressed="false">소리 끄기</button>
+  </div>
+
+  <!-- 메인 화면: loading(불러오는 중) → 준비됨(뒤에 맵이 천천히 돌며 보임) / error(실패) -->
+  <div id="start" class="loading" role="dialog" aria-label="메인 화면">
+    <div class="bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="menu">
+      <div class="logo">
+        <svg class="mark" viewBox="0 0 120 120" aria-hidden="true">
+          <g class="legs" fill="none" stroke-linecap="round" stroke-width="9">
+            <path d="M38 70 C22 82 16 98 26 108" />
+            <path d="M48 76 C42 92 44 104 54 110" />
+            <path d="M72 76 C78 92 76 104 66 110" />
+            <path d="M82 70 C98 82 104 98 94 108" />
+          </g>
+          <ellipse class="head" cx="60" cy="50" rx="34" ry="36" />
+          <ellipse class="shine" cx="46" cy="30" rx="9" ry="6" />
+          <circle class="eye" cx="47" cy="56" r="8.5" /><circle class="eye" cx="73" cy="56" r="8.5" />
+          <circle class="pupil" cx="49" cy="57" r="4" /><circle class="pupil" cx="75" cy="57" r="4" />
+        </svg>
+        <div>
+          <strong id="start-title">Octopus<span>Man</span></strong>
+          <em>잠긴 도시 진주 레이스</em>
+        </div>
+      </div>
+      <p class="intro">여덟 다리로 빌딩에 달라붙고, 그네 타듯 날아올라<br />가라앉은 도시에 흩어진 진주를 모으세요.</p>
+
+      <div class="record" id="start-record">
+        <span><b>진주</b><i id="start-pearls">14</i>개</span>
+        <span><b>최고 기록</b><i id="start-best">아직 없음</i></span>
+      </div>
+
+      <div class="actions">
+        <button id="start-go" type="button">잠수 시작</button>
+        <button id="start-help" type="button" class="ghost" aria-expanded="false">조작법</button>
+        <button id="start-sound" type="button" class="ghost small" aria-pressed="true" aria-expanded="false">소리</button>
+      </div>
+
+      <div id="load" aria-live="polite">
+        <div id="load-bar"><i></i></div>
+        <span id="load-text">불러오는 중…</span>
+      </div>
+      <div id="load-error" role="alert">
+        <p>맵을 못 불러왔습니다</p>
+        <div>
+          <button id="load-retry" type="button">다시 시도</button>
+          <button id="load-default" type="button" class="ghost">기본 도시로</button>
+        </div>
+      </div>
+
+      <div id="start-keys" class="howto" hidden>
+        <ul class="pc">
+          <li><kbd>WASD</kbd> 이동 · 벽 기어가기</li>
+          <li><kbd>마우스</kbd> 시점</li>
+          <li><kbd>좌클릭</kbd> 왼팔 붙이기</li>
+          <li><kbd>우클릭</kbd> 오른팔 붙이기</li>
+          <li><kbd>좌+우클릭</kbd> 새총: 두 팔 붙이고 기다렸다가 한 팔 놓기</li>
+          <li><kbd>Space</kbd> 점프 · 당겨 날기 · 먹물</li>
+          <li><kbd>Shift</kbd> 빠르게 · 다이브</li>
+          <li><kbd>R</kbd> 처음부터 · <kbd>H</kbd> 조작법 · <kbd>M</kbd> 소리 끄기 · <kbd>V</kbd> 소리 크기</li>
+        </ul>
+        <ul class="mobile">
+          <li><kbd>왼쪽 끌기</kbd> 이동</li>
+          <li><kbd>오른쪽 끌기</kbd> 시점</li>
+          <li><kbd>왼팔·오른팔</kbd> 누르는 동안 붙음</li>
+          <li><kbd>두 팔</kbd> 새총: 둘 다 누르고 기다렸다가 하나 떼기</li>
+          <li><kbd>점프</kbd> 점프 · 당겨 날기 · 먹물</li>
+          <li><kbd>다이브</kbd> 아래로 빠르게</li>
+          <li><kbd>♪</kbd> 소리 크기</li>
+        </ul>
+      </div>
+    </div>
+    <small class="foot"><span class="pc">Enter 또는 클릭으로 시작</span><span class="mobile">버튼을 눌러 시작</span> · 프로토타입</small>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

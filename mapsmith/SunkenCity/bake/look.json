@@ -1,0 +1,176 @@
+{
+ "style": "toon-soft",
+ "changed": [
+  "fogColor",
+  "skyLow",
+  "skyMid",
+  "skyHigh"
+ ],
+ "label": "카툰 셀 · 밝고 부드러운 파스텔",
+ "bands": [
+  0.5,
+  0.78,
+  1
+ ],
+ "outline": {
+  "color": "#5a4636",
+  "width": 0.03
+ },
+ "sky": [
+  "#2a6f80",
+  "#4fa3a8",
+  "#c9f2e3"
+ ],
+ "fog": {
+  "color": "#3f8f99",
+  "near": 140,
+  "far": 650
+ },
+ "light": {
+  "sun": "#fff6e8",
+  "sunIntensity": 2,
+  "sunDir": [
+   -50,
+   80,
+   40
+  ],
+  "hemiSky": "#d8ecff",
+  "hemiGround": "#7fae5e",
+  "hemiIntensity": 1.25
+ },
+ "materials": {
+  "grass": {
+   "color": "#7cc36a",
+   "kind": "toon"
+  },
+  "path": {
+   "color": "#ddd3c4",
+   "kind": "toon"
+  },
+  "pathDark": {
+   "color": "#c2b6a5",
+   "kind": "toon"
+  },
+  "flowerPink": {
+   "color": "#f28fb8",
+   "kind": "toon"
+  },
+  "flowerYellow": {
+   "color": "#ffdc5e",
+   "kind": "toon"
+  },
+  "bushLeaf": {
+   "color": "#4fa057",
+   "kind": "toon"
+  },
+  "leaf": {
+   "color": "#8acb5c",
+   "kind": "toon"
+  },
+  "needle": {
+   "color": "#3f8350",
+   "kind": "toon"
+  },
+  "trunk": {
+   "color": "#9a6a46",
+   "kind": "toon"
+  },
+  "bark": {
+   "color": "#8a5c3e",
+   "kind": "toon"
+  },
+  "woodEnd": {
+   "color": "#e6c296",
+   "kind": "toon"
+  },
+  "rock": {
+   "color": "#a8a39b",
+   "kind": "toon"
+  },
+  "stone": {
+   "color": "#bdb3a6",
+   "kind": "toon"
+  },
+  "lamp": {
+   "color": "#3d4452",
+   "kind": "toon"
+  },
+  "lampGlow": {
+   "color": "#fff3b8",
+   "kind": "glow"
+  },
+  "building": {
+   "color": "#d3deeb",
+   "kind": "toon"
+  },
+  "grassBlade": {
+   "color": "#a3dc78",
+   "kind": "toon"
+  },
+  "leafCard": {
+   "color": "#d8f0b0",
+   "kind": "toon",
+   "tex": "leafCard"
+  },
+  "buildingDark": {
+   "color": "#a7bbd3",
+   "kind": "toon"
+  },
+  "plank": {
+   "color": "#c8945e",
+   "kind": "toon"
+  },
+  "beam": {
+   "color": "#94643e",
+   "kind": "toon"
+  },
+  "ref": {
+   "color": "#c8945e",
+   "kind": "toon"
+  },
+  "char": {
+   "color": "#4a3c36",
+   "kind": "toon"
+  },
+  "ember": {
+   "color": "#ff9a5a",
+   "kind": "glow"
+  },
+  "crystal": {
+   "color": "#9ad8ff",
+   "kind": "glow"
+  },
+  "ledge": {
+   "color": "#b9ad9c",
+   "kind": "toon"
+  },
+  "cliff": {
+   "color": "#8f8578",
+   "kind": "toon"
+  },
+  "rimAsh": {
+   "color": "#c8b8a6",
+   "kind": "toon"
+  },
+  "crater": {
+   "color": "#8a7a6a",
+   "kind": "toon"
+  },
+  "lava": {
+   "color": "#ffb05a",
+   "kind": "glow"
+  },
+  "lavaGlow": {
+   "color": "#ffc070",
+   "kind": "glow"
+  },
+  "rope": {
+   "color": "#8a6a4a",
+   "kind": "toon"
+  },
+  "ash": {
+   "color": "#c0c8d2",
+   "kind": "toon"
+  }
+ }
+}
