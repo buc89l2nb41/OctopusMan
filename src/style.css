@@ -71,10 +71,11 @@ body.touch #charge { bottom: max(24px, env(safe-area-inset-bottom)); }
   font: 800 15px/1 system-ui, 'Malgun Gothic', sans-serif; color: var(--ink); background: #fff1dcd0;
   box-shadow: 0 3px 0 #0e2340aa; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .tbtn.down { transform: translateY(2px) scale(.94); box-shadow: 0 1px 0 #0e2340aa; filter: brightness(1.15); }
-.tbtn.arm-l { width: 84px; height: 84px; left: max(16px, env(safe-area-inset-left)); bottom: 196px; background: #ffd08ae6; }
-.tbtn.arm-r { width: 92px; height: 92px; right: calc(max(16px, env(safe-area-inset-right)) + 4px); bottom: 112px; background: #8af0e0e6; }
-.tbtn.jump { width: 74px; height: 74px; right: calc(max(16px, env(safe-area-inset-right)) + 104px); bottom: 28px; background: var(--coral); color: var(--paper); }
-.tbtn.dive { width: 60px; height: 60px; right: max(16px, env(safe-area-inset-right)); bottom: 32px; font-size: 13px; }
+/* 버튼은 모두 오른쪽 아래 (왼쪽은 이동 조이스틱): 윗줄 왼팔·오른팔 나란히(두 손가락으로 같이 눌러 새총), 아랫줄 다이브·점프 */
+.tbtn.arm-l { width: 78px; height: 78px; right: calc(max(16px, env(safe-area-inset-right)) + 92px); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 96px); background: #ffd08ae6; }
+.tbtn.arm-r { width: 78px; height: 78px; right: max(16px, env(safe-area-inset-right)); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 96px); background: #8af0e0e6; }
+.tbtn.jump { width: 80px; height: 80px; right: max(15px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); background: var(--coral); color: var(--paper); }
+.tbtn.dive { width: 62px; height: 62px; right: calc(max(16px, env(safe-area-inset-right)) + 100px); bottom: calc(max(20px, env(safe-area-inset-bottom)) + 9px); font-size: 13px; }
 .tbtn.reset { width: 40px; height: 40px; right: max(16px, env(safe-area-inset-right)); top: 108px; font-size: 20px; background: #0e2340cc; color: var(--paper); }
 
 .tbtn.sound { width: 40px; height: 40px; right: max(16px, env(safe-area-inset-right)); top: 156px; font-size: 20px; background: #0e2340cc; color: var(--paper); }
@@ -106,10 +107,10 @@ body.touch #charge { bottom: max(24px, env(safe-area-inset-bottom)); }
   #toast { font-size: 26px; }
 }
 @media (max-height: 460px) {
-  .tbtn.arm-l { bottom: 150px; width: 76px; height: 76px; }
-  .tbtn.arm-r { bottom: 96px; width: 84px; height: 84px; }
-  .tbtn.jump { bottom: 18px; width: 68px; height: 68px; }
-  .tbtn.dive { bottom: 22px; }
+  .tbtn.arm-l, .tbtn.arm-r { width: 70px; height: 70px; bottom: calc(max(14px, env(safe-area-inset-bottom)) + 84px); }
+  .tbtn.arm-l { right: calc(max(16px, env(safe-area-inset-right)) + 84px); }
+  .tbtn.jump { width: 72px; height: 72px; bottom: max(14px, env(safe-area-inset-bottom)); }
+  .tbtn.dive { width: 58px; height: 58px; right: calc(max(16px, env(safe-area-inset-right)) + 90px); bottom: calc(max(14px, env(safe-area-inset-bottom)) + 7px); }
   #stick { top: calc(100% - 90px); }
 }
 

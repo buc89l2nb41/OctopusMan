@@ -27,7 +27,8 @@
 
 ## 효과음 (fal.ai ElevenLabs V3, 유료 — 2026-12-15 받음)
 
-TuneSmith 묶음 `sfx/octopusman.sfx.json`에 고른 후보·다듬기·출처가 있고, 구운 OGG를 public/audio/sfx/에 복사했습니다(출처: public/audio/sfx/sources.json). 반응이 늦지 않게 앞 무음을 잘랐습니다. land는 첫 후보가 거의 무음이라 다시 받았고, pearl은 종소리를 피하려고 "no bell ding"으로 바꿔 받은 뒤 덜 맑은(덜 종소리 같은) 1번만 씁니다. ui_click은 첫 딸깍 하나만 남겼습니다. 부딪힘 "쿵!"(thump, 2026-12-15): 예전 land_hard는 77Hz 근처 저음뿐이라 작은 스피커에서 약하게 들림 → 중음 타격이 있는 thump를 받아, 크게 부딪히면 thump + land_hard(낮은 울림)를 겹쳐 냄. 중간 세기는 thump만, 약하면 land. 효과음 끝에 리미터(-2dB). 걸음 "뾱"(step, 후보 3개를 번갈아): 물렁한 빨판이 삑 하고 붙는 작은 소리. 다리 한 무리가 디딜 때마다(최소 0.1초 간격) 작게 나고, 팔이 벽에 붙을 때(attach)도 같이 납니다(2026-12-15 사용자 요청). 아래는 처음 계획한 설명 글입니다(실제로는 jump·ink·dive·pearl·pearl_suck·ui_click·splash_in을 조금 더 부드럽게 고쳐 씀).
+TuneSmith 묶음 `sfx/octopusman.sfx.json`에 고른 후보·다듬기·출처가 있고, 구운 OGG를 public/audio/sfx/에 복사했습니다(출처: public/audio/sfx/sources.json). 반응이 늦지 않게 앞 무음을 잘랐습니다. land는 첫 후보가 거의 무음이라 다시 받았고, pearl은 종소리를 피하려고 "no bell ding"으로 바꿔 받은 뒤 덜 맑은(덜 종소리 같은) 1번만 씁니다. ui_click은 첫 딸깍 하나만 남겼습니다. 아이폰 Safari용 mp3 (2026-12-15): 모든 .ogg 옆에 같은 이름 .mp3가 있음. 브라우저가 ogg를 못 읽으면 mp3를 받음. **소리 파일을 바꾸면 `npm run mp3`로 mp3도 다시 만들 것.** PC에서 mp3로 시험: 주소에 `?audio=mp3`.
+부딪힘 "쿵!"(thump, 2026-12-15): 예전 land_hard는 77Hz 근처 저음뿐이라 작은 스피커에서 약하게 들림 → 중음 타격이 있는 thump를 받아, 크게 부딪히면 thump + land_hard(낮은 울림)를 겹쳐 냄. 중간 세기는 thump만, 약하면 land. 효과음 끝에 리미터(-2dB). 걸음 "뾱"(step, 후보 3개를 번갈아): 물렁한 빨판이 삑 하고 붙는 작은 소리. 다리 한 무리가 디딜 때마다(최소 0.1초 간격) 작게 나고, 팔이 벽에 붙을 때(attach)도 같이 납니다(2026-12-15 사용자 요청). 아래는 처음 계획한 설명 글입니다(실제로는 jump·ink·dive·pearl·pearl_suck·ui_click·splash_in을 조금 더 부드럽게 고쳐 씀).
 게임 코드는 이미 연결돼 있고 `public/audio/sfx/<이름>.ogg`(번갈아 낼 것은 `<이름>_2.ogg`)를 넣으면 바로 납니다. 묶음 이름 `octopusman`.
 
 | 이름 | 길이(초) | 후보 | 설명 글 (영어) |
