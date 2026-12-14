@@ -161,18 +161,34 @@
         }
         t.parentNode.appendChild(b)
       }
+      // 오류 위치: 스택에서 우리 파일(assets·src)이 나오는 첫 줄의 파일:줄:칸
+      function where(err) {
+        var lines = String((err && err.stack) || '').split('\n')
+        for (var i = 0; i < lines.length; i++) {
+          var m = lines[i].match(/([\w.-]+\.js):(\d+):(\d+)/)
+          if (m) return ' [' + m[1] + ':' + m[2] + ':' + m[3] + ']'
+        }
+        return ''
+      }
+      function stage() {
+        return window.__stage ? ' (단계: ' + window.__stage + ')' : ' (단계: 게임 코드를 아직 못 받음)'
+      }
+      window.__startFail = function (err) {
+        show(String((err && err.message) || err) + where(err) + stage())
+      }
       addEventListener('error', function (e) {
         var src = e.target && (e.target.src || e.target.href)
-        show(e.message || (src ? '파일을 못 받음 (' + src.split('/').pop() + ')' : '알 수 없는 오류'))
+        var at = e.filename ? ' [' + e.filename.split('/').pop() + ':' + e.lineno + ':' + e.colno + ']' : ''
+        show((e.message || (src ? '파일을 못 받음 (' + src.split('/').pop() + ')' : '알 수 없는 오류')) + at + stage())
       }, true)
       addEventListener('unhandledrejection', function (e) {
         var r = e.reason
-        show(String((r && r.message) || r))
+        show(String((r && r.message) || r) + where(r) + stage())
       })
-      // 20초 동안 진행률이 한 번도 안 나오면 (스크립트를 못 받았거나 서버가 꺼짐)
+      // 20초 동안 진행률이 한 번도 안 나오면 (스크립트를 못 받았거나, 멈췄거나, 서버가 꺼짐)
       setTimeout(function () {
         var t = document.getElementById('load-text')
-        if (stuck() && t && t.textContent === '불러오는 중…') show('20초 동안 시작되지 않았습니다. 인터넷 연결을 확인하고 새로 고침해 주세요')
+        if (stuck() && t && t.textContent === '불러오는 중…') show('20초 동안 시작되지 않았습니다' + stage() + '. 새로 고침해 보세요')
       }, 20000)
     })()
   </script>
