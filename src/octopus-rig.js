@@ -21,6 +21,8 @@ const _n = new THREE.Vector3()
 const _b = new THREE.Vector3()
 const _p = new THREE.Vector3()
 const _q = new THREE.Vector3()
+const _bow = new THREE.Vector3()
+const _turn = new THREE.Quaternion()
 
 export async function loadOctopusRig(scene, scale) {
   const gltf = await new GLTFLoader().loadAsync(RIG_URL)
@@ -97,6 +99,8 @@ class OctopusRig {
         frac: arc.map((c) => c / len),
         len,
         restInv,
+        restT: new THREE.Vector3().subVectors(pos[1], pos[0]).normalize(),
+        restN: new THREE.Vector3(0, 1, 0),
         pts: pos.map(() => new THREE.Vector3()),
         angle: Math.atan2(pos[0].z, pos[0].x), // 몸 둘레 각도 (+x에서 +z 쪽으로)
         ring: Math.hypot(pos[0].x, pos[0].z), // 뿌리 고리 반지름 (모델 단위)
@@ -140,6 +144,15 @@ class OctopusRig {
       // 어깨 쪽은 원래 길이 그대로, 끝으로 갈수록 많이 늘어남 → 몸에서 팔이 자연스럽게 이어져 나옴
       const a0f = Math.min(1, rest / L)
       const place = (f) => (a0f * f + (1 - a0f) * Math.pow(f, 1.7)) * L
+      // 뻗은 팔: 뿌리에서 rootDir 방향으로 나와 목표 쪽으로 완만하게 휨. 옆으로 벗어나는 만큼만 더함
+      const bow = t.reach > 0 && t.rootDir ? t.reach : 0
+      const bowC = Math.min(0.7, L * 0.2) // 가장 많이 휘는 자리 (뿌리에서 m)
+      if (bow) {
+        _t.subVectors(n[n.length - 1], n[0]).normalize()
+        const along = t.rootDir.dot(_t)
+        _bow.copy(t.rootDir).addScaledVector(_t, -along)
+        _bow.multiplyScalar((bow * bowC) / Math.E / Math.max(0.35, along))
+      }
       // 1) 뼈 자리
       const pts = arm.pts
       let seg = 1
@@ -151,12 +164,17 @@ class OctopusRig {
         const span = cum[seg] - cum[seg - 1]
         const u = span > 1e-6 ? THREE.MathUtils.clamp((s - cum[seg - 1]) / span, 0, 1) : 0
         pts[k].lerpVectors(a0, a1, u)
-        // 늘어난 팔은 어깨에서 원래 다리 방향으로 나왔다가 목표 쪽으로 휘게
-        if (e > 0 && t.rootDir) pts[k].addScaledVector(t.rootDir, e * 0.3 * (s / 0.5) * Math.exp(1 - s / 0.5))
+        if (bow) pts[k].addScaledVector(_bow, (s / bowC) * Math.exp(1 - s / bowC) * (1 - s / L))
       }
       // 2) 뼈 방향·길이·굵기
-      _n.copy(bodyUp)
       const last = arm.bones.length - 1
+      // 처음 '위' 방향: 쉬는 자세의 뿌리를 지금 방향으로 가장 짧게 돌린 것
+      // (몸 위쪽을 그대로 쓰면 팔이 몸 위아래로 뻗을 때 방향을 못 정해 뿌리가 비틀림)
+      _q.copy(arm.restT).transformDirection(bodyMatrix)
+      _n.copy(arm.restN).transformDirection(bodyMatrix)
+      _n.addScaledVector(_q, -_n.dot(_q)).normalize()
+      _t.subVectors(pts[1], pts[0])
+      if (_t.lengthSq() > 1e-10) _n.applyQuaternion(_turn.setFromUnitVectors(_q, _t.normalize()))
       for (let k = 0; k <= last; k++) {
         const k0 = Math.max(0, k - 1)
         const k1 = Math.min(last, k + 1)

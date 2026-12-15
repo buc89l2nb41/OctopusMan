@@ -27,6 +27,10 @@ const _sd = new THREE.Vector3()
 const SPREAD = 1.7 // 붙어 있을 때 발끝이 몸 중심에서 펼쳐지는 거리 (클수록 납작하게 펼침)
 const SINK = 0.2 // 표면에 있을 때 몸을 낮추는 거리
 
+// 뻗는 팔의 뿌리: 목표까지 각도의 이만큼을 뿌리에서 바로 돌리고, 나머지는 팔이 휘며 채움
+const LEAN = 0.65
+const LEAN_MAX = 1.3 // rad. 더 돌리면 뿌리 살이 접힘
+
 // 걷기
 const STRIDE = 1.6 // 한 발 보폭 (m)
 const LIFT = 0.25 // 발 들어올리는 높이 (빨판을 떼는 정도만, 끝에서부터 살짝)
@@ -59,6 +63,8 @@ class Tentacle {
     this.stepFrom = new THREE.Vector3()
     this.stepT = 1
     this.phase = Math.random() * 10
+    this.lean = new THREE.Quaternion() // 뿌리가 목표 쪽으로 기운 정도
+    this.reach = 0 // 1 = 뻗은 팔 모양, 0 = 보통 다리
   }
 
   reset(p) {
@@ -203,10 +209,30 @@ export class Octopus {
       // 막 쏘기 시작했거나 거의 다 돌아온 팔은 보통 다리처럼 움직임
       // (안 그러면 팔이 몸속으로 쪼그라들었다가 갑자기 튀어나옴)
       const near = arm && arm.state !== 'attached' && root.distanceTo(arm.tip) < TENTACLE_LEN
-      if (arm && arm.state !== 'idle' && !near) {
+      // 뻗는 팔은 뿌리부터 목표 쪽으로 기울임 (뿌리가 고정되면 몸에서 조금 떨어진 곳만 꺾여 뻣뻣해 보임)
+      _q.identity()
+      if (arm && arm.state !== 'idle') {
+        _rv.subVectors(arm.tip, root)
+        if (_rv.lengthSq() > 0.04) {
+          _tilt.setFromUnitVectors(t.rootDir, _rv.normalize())
+          const angle = 2 * Math.acos(Math.min(1, Math.abs(_tilt.w)))
+          if (angle > 1e-3) _q.slerp(_tilt, Math.min(LEAN, LEAN_MAX / angle))
+        }
+      }
+      const far = arm && arm.state !== 'idle' && !near
+      // 막 뻗기 시작하면 다리가 지금 놓인 방향에서부터 돌림 (뿌리가 한 번에 홱 돌지 않게)
+      if (far && !t.reach) {
+        _rv.subVectors(t.nodes[2], t.nodes[0])
+        if (_rv.lengthSq() > 1e-6) t.lean.setFromUnitVectors(t.rootDir, _rv.normalize())
+      }
+      t.lean.slerp(_q, 1 - Math.exp(-16 * dt))
+      t.rootDir.applyQuaternion(t.lean)
+      if (far) {
+        t.reach = 1 // 처음부터 뿌리 방향 그대로 나와 휨. 부드럽게 도는 것은 lean이 맡음
         this.layArm(t, root, arm.tip, arm.state === 'attached' ? 0.02 : 0.25)
         t.planted = false
       } else {
+        t.reach = 0
         t.thin = THREE.MathUtils.lerp(t.thin, 1, Math.min(1, dt * 8))
         this.simulate(t, root, dt, player, bodyUp, bodyRight, bodyFwd)
       }
