@@ -354,6 +354,7 @@ function tick(dt) {
     camera.quaternion.slerpQuaternions(attract.quat, camera.quaternion, k)
   }
   octopus.update(dt, player, follow.forward)
+  octopus.fadeNear(camera.position)
   fx.update(dt, player, camera)
   race.update(dt, player, camera, toast)
   raceSounds()

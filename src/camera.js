@@ -27,6 +27,8 @@ export class FollowCamera {
     this.wallK = 0
     this.surfN = new THREE.Vector3(0, 1, 0)
     this.curDist = C.distance
+    this.tight = 0
+    this.evade = 0
     this.updateBasis()
   }
 
@@ -61,6 +63,19 @@ export class FollowCamera {
     this.wallK = THREE.MathUtils.lerp(this.wallK, player.onSurface ? 1 : 0, 1 - Math.exp(-6 * dt))
     if (player.onSurface) this.surfN.lerp(player.normal, 1 - Math.exp(-8 * dt)).normalize()
 
+    // 사방이 막힌 정도 (0 트임 ~ 1 갇힘): 문어 둘레 8방향에 가까운 벽이 몇 개인지.
+    // 카메라 방향과 상관없는 값이라 화면을 돌려도 흔들리지 않음.
+    // 갇힌 곳에서는 아래의 '면 바깥으로 밀기·위로 비켜 가기'를 끄고 마우스 방향 그대로 도는 단순한 카메라로
+    // (켜져 있으면 벽마다 자리가 순간이동해서 화면이 마구 돌아감)
+    let blocked = 0
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4
+      if (this.world.phys.raycast(player.pos, _d.set(Math.cos(a), 0, Math.sin(a)), C.tightRange, _hit)) blocked++
+    }
+    const tightTo = THREE.MathUtils.smoothstep(blocked, 3, 6)
+    this.tight = THREE.MathUtils.lerp(this.tight, tightTo, 1 - Math.exp(-5 * dt))
+    const open = 1 - this.tight
+
     // 기준점: 붙어 있으면 면에서 조금 띄움 (기준점이 벽 속이면 광선이 벽 안쪽에 맞아 확 당겨짐)
     const pivot = _pivot.copy(this.target).addScaledVector(this.surfN, 0.8 * this.wallK)
     const want = _v.copy(pivot).addScaledVector(this.forward, -dist).addScaledVector(this.up, C.height)
@@ -71,14 +86,14 @@ export class FollowCamera {
     if (this.wallK > 0.01) {
       const s = _d.subVectors(want, pivot).dot(this.surfN)
       if (s < C.wallClear) {
-        want.addScaledVector(this.surfN, (C.wallClear - s) * this.wallK)
+        want.addScaledVector(this.surfN, (C.wallClear - s) * this.wallK * open)
         floorPush = this.surfN.y > 0.6
       }
     }
     // 바닥에서 올려다볼 때: 카메라를 문어 바로 밑이 아니라 수평으로 뒤쪽, 바닥 조금 위에 둠
     // (문어가 화면 아래에 보이고, 시선은 위로)
     if (floorPush && this.pitch > 0.2) {
-      const k = THREE.MathUtils.clamp((this.pitch - 0.2) / 0.5, 0, 1)
+      const k = THREE.MathUtils.clamp((this.pitch - 0.2) / 0.5, 0, 1) * open
       const low = _alt.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)).multiplyScalar(dist * 0.85)
       low.add(pivot).addScaledVector(this.surfN, 0.6)
       want.lerp(low, k)
@@ -94,17 +109,21 @@ export class FollowCamera {
     let groundLook = floorPush && this.pitch > 0.2
     // (근처 목록은 같은 프레임에 player.updateAim이 골라 둔 것을 씀)
     if (this.world.phys.raycast(pivot, dir, len, _hit)) {
-      wantDist = Math.max(0.8, _hit.dist - 0.6)
+      wantDist = Math.max(Math.min(0.8, _hit.dist * 0.6), _hit.dist - 0.6)
       groundLook ||= this.pitch > 0.2 && _hit.normal.y > 0.6
     }
     this.groundK = THREE.MathUtils.lerp(this.groundK ?? 0, groundLook ? THREE.MathUtils.clamp((this.pitch - 0.2) / 0.5, 0, 1) : 0, 1 - Math.exp(-8 * dt))
-    if (wantDist < C.minDist && !groundLook) {
-      const upDir = this.wallK > 0.5 ? this.surfN : _up.set(0, 1, 0)
-      _alt.copy(dir).multiplyScalar(0.5).addScaledVector(upDir, 1).normalize()
-      if (!this.world.phys.raycast(pivot, _alt, C.minDist + 1, _hit)) {
-        dir.copy(_alt)
-        wantDist = C.minDist + 0.5
-      } else wantDist = Math.max(wantDist, Math.min(C.minDist, _hit.dist - 0.6))
+    // 위로 비켜 가기: 갑자기 옮기지 않고 부드럽게 (evade 0~1). 갇힌 곳에서는 하지 않음
+    _up.set(0, 1, 0).lerp(this.surfN, this.wallK)
+    _alt.copy(dir).multiplyScalar(0.5).addScaledVector(_up, 1).normalize()
+    const evadeTo =
+      wantDist < C.minDist && !groundLook && this.tight < 0.5 && !this.world.phys.raycast(pivot, _alt, C.minDist + 1, _hit) ? 1 : 0
+    this.evade = THREE.MathUtils.lerp(this.evade, evadeTo, 1 - Math.exp(-6 * dt))
+    if (this.evade > 0.01) {
+      dir.lerp(_alt, this.evade * open).normalize()
+      // 바뀐 방향으로 다시 벽까지 거리를 잼
+      wantDist = THREE.MathUtils.lerp(len, C.minDist + 0.5, this.evade)
+      if (this.world.phys.raycast(pivot, dir, wantDist + 0.6, _hit)) wantDist = Math.max(Math.min(0.8, _hit.dist * 0.6), _hit.dist - 0.6)
     }
     // 가까워질 땐 바로(벽 뚫림 방지), 멀어질 땐 천천히 (확 줌인·줌아웃 깜빡임 방지)
     if (wantDist < this.curDist) this.curDist = wantDist
@@ -119,7 +138,8 @@ export class FollowCamera {
       this.camera.position.y += (Math.random() - 0.5) * s
       this.shake = Math.max(0, this.shake - dt * 2.5)
     }
-    _look.copy(pivot).addScaledVector(this.up, C.height * 0.35)
+    // 보는 점: 문어보다 조금 위. 카메라가 당겨진 만큼 같이 줄여야 가까워져도 보는 각도가 그대로임
+    _look.copy(pivot).addScaledVector(this.up, C.height * 0.35 * Math.min(1, this.curDist / len))
     // 바닥에 막혀 카메라가 문어 가까이 당겨졌을 때도 마우스로 정한 방향(위)을 보게
     if (this.groundK > 0.001) _look.lerp(_alt.copy(this.camera.position).addScaledVector(this.forward, dist), this.groundK)
     // 화면 위쪽 기준을 세계 위(0,1,0)가 아니라 카메라 자신의 위(this.up)로:
