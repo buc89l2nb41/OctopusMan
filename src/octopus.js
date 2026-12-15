@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { CONFIG } from './config.js'
 import { loadOctopusRig } from './octopus-rig.js'
+import { Heading, surfaceForward } from './heading.js'
 
 // 문어: 다리 8개는 점 사슬 물리로 움직입니다.
 // 겉모습은 두 가지 — 예전 도형 문어(몸통은 도형, 다리는 점 사슬 위 관 메시)
@@ -54,6 +55,7 @@ function clampReach(v, root) {
   if (d > REACH) v.copy(root).addScaledVector(_rv, REACH / d)
 }
 const _q = new THREE.Quaternion()
+const _tilt = new THREE.Quaternion()
 const _m = new THREE.Matrix4()
 const UP = new THREE.Vector3(0, 1, 0)
 
@@ -218,6 +220,7 @@ export class Octopus {
     this.time = 0
     this.gait = 0
     this.sink = 0
+    this.heading = new Heading()
     this.rootRing = ROOT_RING
     this.armIndex = { ...ARM_INDEX }
     this.rig = null
@@ -299,11 +302,17 @@ export class Octopus {
       up.set(0, 0, 0)
       for (const a of att) up.sub(_b.subVectors(a.anchor, pos).normalize())
       up.normalize()
-    } else if (speed > 6) up.lerp(_b.copy(player.vel).normalize(), Math.min(1, (speed - 6) / 30)).normalize()
-    // 앞 방향: 카메라 앞을 몸 위 방향에 수직으로
-    const fwd = _b.copy(camForward).addScaledVector(up, -camForward.dot(up))
-    if (fwd.lengthSq() < 1e-4) fwd.set(0, 0, 1)
-    fwd.normalize()
+    } else if (speed > 6) {
+      // 날아가는 쪽으로 각도를 나눠 기울임 (두 방향을 그냥 섞으면 곧장 떨어질 때 길이가 0이 되어 홱 뒤집힘)
+      _q.setFromUnitVectors(up, _b.copy(player.vel).normalize())
+      up.applyQuaternion(_tilt.identity().slerp(_q, Math.min(1, (speed - 6) / 30)))
+    }
+    if (up.lengthSq() < 1e-4) up.set(0, 1, 0)
+    up.normalize()
+    // 앞 방향 (특정 각도에서 홱 뒤집히지 않게 heading.js가 부드럽게 돌림)
+    if (player.onSurface) surfaceForward(camForward, up, _lead)
+    else _lead.copy(camForward)
+    const fwd = _b.copy(this.heading.update(dt, up, _lead))
     const right = _c.crossVectors(up, fwd).normalize()
     _m.makeBasis(right, up, fwd)
     _q.setFromRotationMatrix(_m)

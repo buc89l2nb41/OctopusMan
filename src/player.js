@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { CONFIG } from './config.js'
+import { surfaceForward } from './heading.js'
 
 const P = CONFIG.player
 const A = CONFIG.arm
@@ -10,8 +11,13 @@ const _v = new THREE.Vector3()
 const _v2 = new THREE.Vector3()
 const _n = new THREE.Vector3()
 const _pt = new THREE.Vector3()
+const _pt2 = new THREE.Vector3()
 const _q = new THREE.Quaternion()
 const _hit = { point: new THREE.Vector3(), normal: new THREE.Vector3(), dist: 0, box: null }
+
+// 카메라가 보는 수평 방향
+const _f3 = new THREE.Vector3()
+const f3 = (cam) => _f3.copy(cam.forward).setY(0).normalize()
 
 class Arm {
   constructor(side) {
@@ -54,6 +60,14 @@ export class Player {
     this.crawlF = new THREE.Vector3()
     this.crawlR = new THREE.Vector3()
     this.cornerTimer = 0
+    // 같은 모서리를 왔다 갔다 하는지 보기 (turnCorner)
+    this.edgeHold = false
+    this.edgeF = 0
+    this.edgeS = 0
+    this.edgeLook = new THREE.Vector3()
+    this.edges = []
+    this.crawled = 0 // 기어간 거리
+    this.wound = 0 // 감긴 각도 (라디안)
     this.reset()
   }
 
@@ -62,6 +76,8 @@ export class Player {
     this.vel.set(0, 0, 0)
     this.normal.set(0, 1, 0)
     this.onSurface = true
+    this.cornerTimer = 0
+    this.clearEdges()
     this.ink = CONFIG.ink.charges
     for (const a of this.arms) {
       a.state = 'idle'
@@ -243,16 +259,19 @@ export class Player {
       // 벽을 정면으로 보면 '앞'이 벽 속으로 향하므로 카메라 '위'를 섞어 W = 벽 오르기.
       // 벽을 등지면(모서리를 넘어갈 때) 반대로 '아래'를 섞어 W = 계속 앞으로(벽 타고 내려감).
       const nrm = this.normal
-      const into = cam.forward.dot(nrm)
-      const f = _v.copy(cam.forward).addScaledVector(nrm, -into)
-      _pt.copy(cam.up).addScaledVector(nrm, -cam.up.dot(nrm))
-      f.addScaledVector(_pt, -into)
+      // (위아래 각도는 쓰지 않음: 섞으면 약 38° 위·아래를 볼 때 앞뒤가 뒤집히는 지점이 생김)
+      const f = surfaceForward(cam.forward, nrm, _v)
       if (f.lengthSq() > 1e-6) f.normalize()
-      const r = _v2.copy(cam.right).addScaledVector(nrm, -cam.right.dot(nrm))
-      if (r.lengthSq() > 1e-6) r.normalize()
-      // 모서리를 막 돌았으면 카메라 대신, 모서리와 함께 돌려 둔 방향 기준을 씀
-      // (처마 밑으로 돌아 들어갔다가 다시 튀어나오는 왕복을 막음)
-      if (!this.moveF && !this.moveS) this.cornerTimer = 0
+      // 오른쪽 = 앞 × 면 방향 (카메라 오른쪽을 면에 눕히면 옆면에서 길이가 0이 되어 뒤집힘)
+      const r = _v2.crossVectors(f, nrm)
+      // 카메라 기준으로 가면 방금 넘은 모서리로 되돌아가게 될 때만(처마 밑 등),
+      // 잠깐 동안 모서리와 함께 돌려 둔 방향 기준을 씀
+      if (!this.moveF && !this.moveS) {
+        this.cornerTimer = 0
+        this.clearEdges()
+      }
+      // 같은 모서리로 또 되돌아왔으면 빙빙 돌지 않고 멈춤. 입력을 떼거나 시점을 돌리면 풀림
+      if (this.edges.length && (Math.abs(this.edgeF - this.moveF) > 0.3 || Math.abs(this.edgeS - this.moveS) > 0.3 || this.edgeLook.dot(f3(cam)) < 0.95)) this.clearEdges()
       if (this.cornerTimer > 0) {
         this.cornerTimer -= dt
         f.copy(this.crawlF)
@@ -262,13 +281,14 @@ export class Player {
         this.crawlR.copy(r)
       }
       const want = _n.copy(f).multiplyScalar(this.moveF).addScaledVector(r, this.moveS)
-      if (want.lengthSq() > 1e-6) want.normalize().multiplyScalar(speed)
+      if (want.lengthSq() > 1e-6 && !this.edgeHold) want.normalize().multiplyScalar(speed)
       else want.set(0, 0, 0)
       const wantSaved = _pt.copy(want)
       const tang = _v2.copy(this.vel).addScaledVector(nrm, -this.vel.dot(nrm))
       tang.lerp(wantSaved, Math.min(1, (P.crawlAccel * dt) / Math.max(1, tang.distanceTo(wantSaved))))
       this.vel.copy(tang)
       this.pos.addScaledVector(this.vel, dt)
+      this.crawled += this.vel.length() * dt
       // 표면에 다시 붙이기 (모서리를 감아 돎)
       const d = this.world.phys.nearest(this.pos, P.radius + 0.9, _pt, _n)
       if (d < 0) {
@@ -276,11 +296,14 @@ export class Player {
       } else {
         // 면이 바뀌면(모서리) 속도도 같이 돌려서 멈추지 않고 감아 돎
         if (this.normal.dot(_n) < 0.9999) {
+          // 감긴 각도: 볼록한 모서리를 넘으면 +, 오목한 구석이면 −. 한 물체를 한 바퀴 돌면 360°
+          const bend = Math.sign(_pt2.subVectors(_n, this.normal).dot(this.vel))
+          this.wound += bend * Math.acos(THREE.MathUtils.clamp(this.normal.dot(_n), -1, 1))
           _q.setFromUnitVectors(this.normal, _n)
           this.vel.applyQuaternion(_q)
           this.crawlF.applyQuaternion(_q)
           this.crawlR.applyQuaternion(_q)
-          if (this.normal.dot(_n) < 0.995) this.cornerTimer = 0.7
+          if (this.normal.dot(_n) < 0.995 && (this.moveF || this.moveS)) this.turnCorner(_n, cam)
         }
         this.normal.copy(_n)
         this.pos.copy(_pt).addScaledVector(_n, P.radius)
@@ -342,6 +365,35 @@ export class Player {
     this.collide(dt)
   }
 
+  // 모서리를 넘어 새 면(n)에 왔을 때. this.vel은 이미 새 면 쪽으로 돌려져 있음
+  turnCorner(n, cam) {
+    if (!this.edges.length) {
+      this.edgeF = this.moveF
+      this.edgeS = this.moveS
+      this.edgeLook.copy(f3(cam))
+    }
+    // 입력과 시점이 그대로인데 한 바퀴(약 360°)를 감아 거의 제자리로 왔으면 멈춤.
+    // 벽을 넘어가는 보통 움직임은 볼록·오목한 모서리가 상쇄되어 걸리지 않음
+    const circled = (e) =>
+      Math.abs(this.wound - e.wound) > 5.2 && e.n.dot(n) > 0.6 && e.pos.distanceTo(this.pos) < 0.5 * (this.crawled - e.crawled) + 0.3
+    if (this.edges.some(circled)) {
+      this.edgeHold = true
+      this.cornerTimer = 0
+      this.vel.set(0, 0, 0)
+      return
+    }
+    this.edges.push({ crawled: this.crawled, wound: this.wound, pos: this.pos.clone(), n: n.clone() })
+    if (this.edges.length > 40) this.edges.shift()
+
+    // 새 면에서 카메라 기준 방향이 방금 넘은 모서리로 되돌아가면(처마 밑 등) 잠깐 지금 방향을 유지.
+    // 아니면 바로 카메라 기준으로 감 (모서리마다 방향을 유지하면 기둥을 끝없이 돎)
+    const f = surfaceForward(cam.forward, n, new THREE.Vector3())
+    if (f.lengthSq() > 1e-6) f.normalize()
+    const want = new THREE.Vector3().crossVectors(f, n).multiplyScalar(this.moveS).addScaledVector(f, this.moveF)
+    if (want.dot(this.vel) >= -0.1 * want.length() * this.vel.length()) this.cornerTimer = 0
+    else if (this.cornerTimer <= 0) this.cornerTimer = 0.7
+  }
+
   collide(dt, crawling = false) {
     const hits = this.world.phys.resolve(this.pos, P.radius, _n)
     if (!hits) return
@@ -362,7 +414,13 @@ export class Player {
 
   leaveSurface() {
     this.onSurface = false
+    this.clearEdges()
     this.stickCooldown = 0.25
+  }
+
+  clearEdges() {
+    this.edgeHold = false
+    this.edges.length = 0
   }
 
   applyCurrents(dt) {

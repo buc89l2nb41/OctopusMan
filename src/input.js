@@ -53,6 +53,8 @@ export class Input {
     })
     addEventListener('mousemove', (e) => {
       if (!this.locked) return
+      // 마우스를 가둔 동안 브라우저가 가끔 화면 절반만큼 튄 값을 한 번 보냄 → 사람이 낼 수 없는 크기는 버림
+      if (Math.abs(e.movementX) > 350 || Math.abs(e.movementY) > 350) return
       this.mouseDX += e.movementX
       this.mouseDY += e.movementY
     })
