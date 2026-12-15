@@ -44,15 +44,18 @@ export class FollowCamera {
   }
 
   update(dt, input, player) {
-    this.yaw -= input.mouseDX * C.sensitivity
+    // 위·아래 끝에 가까울수록 좌우 회전을 느리게: 수직에 가까우면 좌우로 돌릴 때 화면 전체가 팽이처럼 돎
+    const edge = this.pitch < 0 ? this.pitch / C.pitchMin : this.pitch / C.pitchMax
+    const yawK = THREE.MathUtils.lerp(1, C.edgeYaw, THREE.MathUtils.smoothstep(edge, 0.5, 1))
+    this.yaw -= input.mouseDX * C.sensitivity * yawK
     this.pitch -= input.mouseDY * C.sensitivity
     // 키보드로도 돌리기
-    if (input.down.has('ArrowLeft')) this.yaw += 2.2 * dt
-    if (input.down.has('ArrowRight')) this.yaw -= 2.2 * dt
+    if (input.down.has('ArrowLeft')) this.yaw += 2.2 * yawK * dt
+    if (input.down.has('ArrowRight')) this.yaw -= 2.2 * yawK * dt
     if (input.down.has('ArrowUp')) this.pitch += 1.6 * dt
     if (input.down.has('ArrowDown')) this.pitch -= 1.6 * dt
-    // 거의 바로 위·아래까지 (정확히 90°면 방향이 뒤집혀서 조금 남김)
-    this.pitch = THREE.MathUtils.clamp(this.pitch, -1.5, 1.5)
+    // 실제 시선은 pitch보다 약 10° 더 아래를 봄. 수직까지 가면 화면이 돌거나 뒤집히므로 그 전에 멈춤
+    this.pitch = THREE.MathUtils.clamp(this.pitch, C.pitchMin, C.pitchMax)
     this.updateBasis()
 
     this.target.lerp(player.pos, 1 - Math.exp(-C.follow * 2 * dt))
@@ -82,11 +85,13 @@ export class FollowCamera {
 
     // 붙은 면 뒤(건물 속)로 카메라가 가지 않게 면 바깥으로 밀어냄
     // 바닥·지붕에 서서 올려다보면 카메라가 바닥 위로 밀려 올라가므로, 그때는 시선만 위로(groundLook)
+    // 벽에 붙어 가파르게 내려다볼 때는 밀지 않음: 밀린 카메라가 문어 바로 위를 지나가며 화면이 뒤집힘
+    const steep = THREE.MathUtils.smoothstep(-this.pitch, 0.45, 0.85) * this.wallK * (1 - Math.max(0, this.surfN.y))
     let floorPush = false
     if (this.wallK > 0.01) {
       const s = _d.subVectors(want, pivot).dot(this.surfN)
       if (s < C.wallClear) {
-        want.addScaledVector(this.surfN, (C.wallClear - s) * this.wallK * open)
+        want.addScaledVector(this.surfN, (C.wallClear - s) * this.wallK * open * (1 - steep))
         floorPush = this.surfN.y > 0.6
       }
     }
@@ -117,7 +122,7 @@ export class FollowCamera {
     _up.set(0, 1, 0).lerp(this.surfN, this.wallK)
     _alt.copy(dir).multiplyScalar(0.5).addScaledVector(_up, 1).normalize()
     const evadeTo =
-      wantDist < C.minDist && !groundLook && this.tight < 0.5 && !this.world.phys.raycast(pivot, _alt, C.minDist + 1, _hit) ? 1 : 0
+      wantDist < C.minDist && !groundLook && this.tight < 0.5 && steep < 0.5 && !this.world.phys.raycast(pivot, _alt, C.minDist + 1, _hit) ? 1 : 0
     this.evade = THREE.MathUtils.lerp(this.evade, evadeTo, 1 - Math.exp(-6 * dt))
     if (this.evade > 0.01) {
       dir.lerp(_alt, this.evade * open).normalize()

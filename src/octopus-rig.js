@@ -12,6 +12,10 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
 export const RIG_URL = `${import.meta.env.BASE_URL}models/octopus.glb`
 
+// 모델 팔 굵기 (설계 파일 octopus-hero.design.json의 armRadius, taper)
+const ARM_R = 0.048
+const ARM_TAPER = 0.82
+
 const _m = new THREE.Matrix4()
 const _r2 = new THREE.Vector3()
 const _t = new THREE.Vector3()
@@ -47,6 +51,17 @@ class OctopusRig {
     if (mesh.material) {
       mesh.material.roughness = 0.55
       mesh.material.metalness = 0
+      // 뼈를 한 방향으로만 길게 늘이면 기본 셰이더의 법선이 틀어져 검은 얼룩이 생김 → 역전치(여인수) 행렬로 계산
+      mesh.material.onBeforeCompile = (sh) => {
+        sh.vertexShader = sh.vertexShader.replace(
+          '#include <skinnormal_vertex>',
+          `#ifdef USE_SKINNING
+            mat4 skM = skinWeight.x * boneMatX + skinWeight.y * boneMatY + skinWeight.z * boneMatZ + skinWeight.w * boneMatW;
+            vec3 skA = skM[0].xyz, skB = skM[1].xyz, skC = skM[2].xyz;
+            objectNormal = normalize(mat3(cross(skB, skC), cross(skC, skA), cross(skA, skB)) * objectNormal);
+          #endif`,
+        )
+      }
     }
 
     const sk = mesh.skeleton
@@ -84,6 +99,7 @@ class OctopusRig {
         frac: arc.map((c) => c / len),
         len,
         restInv,
+        pts: pos.map(() => new THREE.Vector3()),
         angle: Math.atan2(pos[0].z, pos[0].x), // 몸 둘레 각도 (+x에서 +z 쪽으로)
         ring: Math.hypot(pos[0].x, pos[0].z), // 뿌리 고리 반지름 (모델 단위)
         rootY: pos[0].y,
@@ -120,25 +136,40 @@ class OctopusRig {
       cum[0] = 0
       for (let i = 1; i < n.length; i++) cum[i] = cum[i - 1] + n[i].distanceTo(n[i - 1])
       const L = cum[n.length - 1] || 1e-6
-      const long = L / arm.len // 모델 1 단위가 사슬에서 몇 m인지 (길이 방향)
-      // 늘어날수록 가늘게. 모델 팔이 예전 관 다리보다 가늘어서 덜 가늘어지게 (최소 약 0.63배)
-      const thick = S * (0.45 + 0.55 * (t.thin ?? 1))
-      _n.copy(bodyUp)
+      // 늘어난 정도 e: 0 = 원래 길이, 1 = 2.5배 이상
+      const rest = arm.len * S
+      const e = THREE.MathUtils.clamp((L / rest - 1) / 1.5, 0, 1)
+      // 어깨 쪽은 원래 길이 그대로, 끝으로 갈수록 많이 늘어남 → 몸에서 팔이 자연스럽게 이어져 나옴
+      const a0f = Math.min(1, rest / L)
+      const place = (f) => (a0f * f + (1 - a0f) * Math.pow(f, 1.7)) * L
+      // 1) 뼈 자리
+      const pts = arm.pts
       let seg = 1
       for (let k = 0; k < arm.bones.length; k++) {
-        const s = arm.frac[k] * L
+        const s = place(arm.frac[k])
         while (seg < n.length - 1 && cum[seg] < s) seg++
         const a0 = n[seg - 1]
         const a1 = n[seg]
         const span = cum[seg] - cum[seg - 1]
         const u = span > 1e-6 ? THREE.MathUtils.clamp((s - cum[seg - 1]) / span, 0, 1) : 0
-        _p.lerpVectors(a0, a1, u)
-        // 접선: 이웃 점 사이 (부드럽게, 앞뒤 마디 평균)
-        const i0 = Math.max(0, seg - 2)
-        const i1 = Math.min(n.length - 1, seg + 1)
-        _t.subVectors(n[i1], n[i0])
-        _q.subVectors(a1, a0)
-        _t.lerp(_q, 0.5)
+        pts[k].lerpVectors(a0, a1, u)
+        // 늘어난 팔은 어깨에서 원래 다리 방향으로 나왔다가 목표 쪽으로 휘게
+        if (e > 0 && t.rootDir) pts[k].addScaledVector(t.rootDir, e * 0.3 * (s / 0.5) * Math.exp(1 - s / 0.5))
+      }
+      // 2) 뼈 방향·길이·굵기
+      _n.copy(bodyUp)
+      const last = arm.bones.length - 1
+      for (let k = 0; k <= last; k++) {
+        const k0 = Math.max(0, k - 1)
+        const k1 = Math.min(last, k + 1)
+        const f = arm.frac[k]
+        const long = (place(arm.frac[k1]) - place(arm.frac[k0])) / ((arm.frac[k1] - arm.frac[k0]) * arm.len)
+        // 늘어난 팔 굵기(반지름 m): 어깨 0.13 → 가운데 0.075 → 붙잡는 끝 0.11. 원래 길이면 모델 그대로
+        const ss = THREE.MathUtils.smoothstep
+        const R = THREE.MathUtils.lerp(0.13, 0.075, ss(f, 0, 0.4)) + 0.035 * ss(f, 0.75, 0.95)
+        const thick = S * THREE.MathUtils.lerp(1, R / (ARM_R * S * (1 - ARM_TAPER * f)), e)
+        _p.copy(pts[k])
+        _t.subVectors(pts[k1], pts[k0])
         if (_t.lengthSq() < 1e-10) _t.copy(bodyUp).negate()
         _t.normalize()
         // 위 방향은 뿌리에서부터 평행 이동 (팔이 꼬이지 않게)

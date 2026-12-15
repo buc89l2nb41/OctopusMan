@@ -349,7 +349,10 @@ export class Octopus {
 
       const armSide = t.index === this.armIndex['-1'] ? -1 : t.index === this.armIndex['1'] ? 1 : 0
       const arm = armSide ? player.arms[armSide < 0 ? 0 : 1] : null
-      if (arm && arm.state !== 'idle') {
+      // Rigsmith 모델: 막 쏘기 시작했거나 거의 다 돌아온 팔은 보통 다리처럼 움직임
+      // (안 그러면 팔이 몸속으로 쪼그라들었다가 갑자기 튀어나옴)
+      const near = this.rig && arm && arm.state !== 'attached' && root.distanceTo(arm.tip) < TENTACLE_LEN
+      if (arm && arm.state !== 'idle' && !near) {
         this.layArm(t, root, arm.tip, arm.state === 'attached' ? 0.02 : 0.25)
         t.planted = false
       } else {
