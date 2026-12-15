@@ -262,8 +262,11 @@ export class Octopus {
   // 좁은 곳에서 카메라가 몸속까지 당겨지면 문어를 잠깐 숨김 (잘린 몸이 화면을 덮지 않게)
   // 경계에서 깜빡이지 않도록 숨기는 거리와 다시 보이는 거리를 다르게 둠
   fadeNear(camPos) {
-    const d = camPos.distanceTo(this.group.position)
-    this.hidden = d < (this.hidden ? 1.8 : 1.5)
+    // 몸 중심에서 머리 쪽으로 1.1 m 선분까지의 거리 (몸통 반지름 약 0.5)
+    const up = _a.set(0, 1, 0).applyQuaternion(this.quat)
+    const v = _b.subVectors(camPos, this.group.position)
+    const d = v.addScaledVector(up, -THREE.MathUtils.clamp(v.dot(up), 0, 1.1)).length()
+    this.hidden = d < (this.hidden ? 0.95 : 0.8)
     this.group.visible = !this.hidden
     for (const t of this.tentacles) t.mesh.visible = !this.hidden && !this.rig
     if (this.rig) this.rig.visible = !this.hidden
