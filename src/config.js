@@ -1,5 +1,8 @@
 // 손맛 수치는 모두 여기서 조정합니다. 단위: m, 초, m/s.
 export const CONFIG = {
+  // 문어 겉모습: rig = true면 Rigsmith 모델(public/models/octopus.glb), false면 예전 도형 문어.
+  // 주소에 ?octopus=old / ?octopus=rig 를 붙이면 이 값보다 우선합니다.
+  octopus: { rig: true, rigScale: 2 },
   world: {
     seed: 7,
     surfaceY: 160, // 수면 높이 (여기서 수심 0 m)

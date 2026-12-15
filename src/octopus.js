@@ -1,8 +1,18 @@
 import * as THREE from 'three'
 import { CONFIG } from './config.js'
+import { loadOctopusRig } from './octopus-rig.js'
 
-// 임시 문어: 몸통은 도형, 다리 8개는 점 사슬 위에 관 메시를 씌워 매 프레임 다시 그립니다.
-// P2에서 Tripo + Rigsmith 모델로 몸통을 바꾸고, 다리 뼈를 같은 점 사슬로 움직일 예정입니다.
+// 문어: 다리 8개는 점 사슬 물리로 움직입니다.
+// 겉모습은 두 가지 — 예전 도형 문어(몸통은 도형, 다리는 점 사슬 위 관 메시)
+// 또는 Rigsmith 모델(octopus-rig.js: 같은 점 사슬을 팔 뼈 12마디에 입힘).
+// 고르기: config.js의 octopus.rig, 또는 주소 ?octopus=old / ?octopus=rig
+
+function wantRig() {
+  const q = new URLSearchParams(location.search).get('octopus')
+  if (q === 'old') return false
+  if (q === 'rig') return true
+  return CONFIG.octopus?.rig !== false
+}
 
 const NODES = 14
 const RADIAL = 8
@@ -205,6 +215,45 @@ export class Octopus {
     this.squashVel = 0
     this.time = 0
     this.gait = 0
+    this.rootRing = ROOT_RING
+    this.armIndex = { ...ARM_INDEX }
+    this.rig = null
+    this.bodyMatrix = new THREE.Matrix4()
+
+    if (wantRig()) {
+      const S = CONFIG.octopus?.rigScale ?? 2
+      loadOctopusRig(scene, S)
+        .then((rig) => this.useRig(rig))
+        .catch((err) => console.warn('Rigsmith 문어를 불러오지 못해 예전 문어를 씁니다:', err))
+    }
+  }
+
+  // Rigsmith 모델로 바꾸기: 다리 뿌리 자리·방향을 모델 팔에 맞추고 예전 도형은 숨김
+  useRig(rig) {
+    this.rig = rig
+    this.rootRing = rig.ring
+    // 모델 팔 a(1..8)를 다리 a-1에 맞춤. 각도도 모델 팔 방향 그대로
+    rig.arms.forEach((arm, a) => (this.tentacles[a].angle = arm.angle))
+    // 왼팔·오른팔: 앞(+z, 90°)에서 양쪽으로 가장 가까운 팔 (예전처럼 +x 쪽이 왼팔)
+    const front = Math.PI / 2
+    const diff = (x) => Math.atan2(Math.sin(x - front), Math.cos(x - front))
+    const pick = (sign) => {
+      let best = -1
+      let bestD = Infinity
+      rig.arms.forEach((arm, a) => {
+        const d = diff(arm.angle) * sign // sign -1: +x 쪽(각도가 앞보다 작음)
+        if (d > 1e-3 && d < bestD) {
+          bestD = d
+          best = a
+        }
+      })
+      return best
+    }
+    this.armIndex = { '-1': pick(-1), '1': pick(1) }
+    // 모델 원점(바닥)을 몸 중심에서 얼마나 내릴지: 팔 뿌리가 예전 뿌리 높이(ROOT_Y)에 오게
+    this.rigOffsetY = ROOT_Y - rig.rootY * rig.S
+    this.body.visible = false
+    for (const t of this.tentacles) t.mesh.visible = false
   }
 
   reset(pos) {
@@ -277,11 +326,11 @@ export class Octopus {
       const root = new THREE.Vector3()
         .copy(pos)
         .addScaledVector(bodyUp, ROOT_Y * sy)
-        .addScaledVector(out, ROOT_RING * sxz)
+        .addScaledVector(out, this.rootRing * sxz)
       // 뿌리에서 나오는 방향: 바깥 + 아래 (몸에 붙은 채 뻗어 나옴)
       t.rootDir = out.multiplyScalar(0.8).addScaledVector(bodyUp, -0.6).normalize()
 
-      const armSide = t.index === ARM_INDEX['-1'] ? -1 : t.index === ARM_INDEX['1'] ? 1 : 0
+      const armSide = t.index === this.armIndex['-1'] ? -1 : t.index === this.armIndex['1'] ? 1 : 0
       const arm = armSide ? player.arms[armSide < 0 ? 0 : 1] : null
       if (arm && arm.state !== 'idle') {
         this.layArm(t, root, arm.tip, arm.state === 'attached' ? 0.02 : 0.25)
@@ -290,7 +339,16 @@ export class Octopus {
         t.thin = THREE.MathUtils.lerp(t.thin, 1, Math.min(1, dt * 8))
         this.simulate(t, root, dt, player, bodyUp, bodyRight, bodyFwd)
       }
-      t.rebuild()
+      if (!this.rig) t.rebuild()
+    }
+
+    if (this.rig) {
+      // 모델 공간 → 세계: 몸 자리 · 방향 · 찌그러짐 · (모델 원점 내리기) · 모델 크기
+      const S = this.rig.S
+      const M = this.bodyMatrix.compose(pos, this.quat, _sd.set(sxz, sy, sxz))
+      M.multiply(_m.makeTranslation(0, this.rigOffsetY, 0))
+      M.multiply(_m.makeScale(S, S, S))
+      this.rig.update(M, this.tentacles, bodyUp)
     }
   }
 
