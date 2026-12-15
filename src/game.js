@@ -95,12 +95,16 @@ async function loadWorld() {
     }
   }
 }
+// 문어 모델도 맵과 같이 받음 (실패하면 시작 화면에 오류와 [새로 고침]이 나옴)
+const octopusLoading = Octopus.load(scene)
+octopusLoading.catch(() => {}) // 맵을 기다리는 동안 먼저 실패해도 아래 await에서 처리
 const world = await loadWorld()
+window.__stage = '문어 불러오기'
+const octopus = await octopusLoading
 window.__stage = '게임 준비'
 const input = new Input(canvas)
 setupTouch(input)
 const player = new Player(world)
-const octopus = new Octopus(scene)
 octopus.reset(player.pos)
 octopus.onStep = (speed) => { if (playing) audio.step(speed) }
 const follow = new FollowCamera(camera, world)

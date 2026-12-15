@@ -7,8 +7,6 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 //  - 몸 뼈(Body·Mantle·Siphon·EyeSocket): 몸 위치·방향·찌그러짐
 //  - 팔 뼈 12마디: 다리 점 사슬 위 같은 비율 자리. 팔이 길어지면 뼈를 길이 방향으로 늘이고 굵기는 가늘게.
 // 뼈 크기를 부모→자식으로 물려주면 늘인 만큼 쌓여 비뚤어지므로, 뼈마다 최종 행렬을 직접 넣습니다.
-//
-// 되돌리기: 주소 끝에 ?octopus=old 를 붙이면 예전(도형) 문어, 또는 config.js의 octopus.rig = false.
 
 export const RIG_URL = `${import.meta.env.BASE_URL}models/octopus.glb`
 

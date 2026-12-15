@@ -1,8 +1,6 @@
 // 손맛 수치는 모두 여기서 조정합니다. 단위: m, 초, m/s.
 export const CONFIG = {
-  // 문어 겉모습: rig = true면 Rigsmith 모델(public/models/octopus.glb), false면 예전 도형 문어.
-  // 주소에 ?octopus=old / ?octopus=rig 를 붙이면 이 값보다 우선합니다.
-  octopus: { rig: true, rigScale: 2 },
+  octopus: { scale: 2 }, // 문어 모델(public/models/octopus.glb) 크기
   world: {
     seed: 7,
     surfaceY: 160, // 수면 높이 (여기서 수심 0 m)
@@ -44,9 +42,9 @@ export const CONFIG = {
     swingAssist: 6, // 아래쪽을 지날 때 진행 방향으로 더해 주는 가속
     releaseBoost: 1.06, // 올라가는 중 놓으면 속도 배율
     releaseUp: 7, // 올라가는 중 놓으면 위로 더함
-    coneYaw: 34, // 조준 범위 (좌우, 도)
+    coneYaw: 27, // 조준 범위 (좌우, 도). sideBias보다 작아야 반대쪽을 조준하지 않음
     conePitch: 30, // 조준 범위 (위아래, 도)
-    sideBias: 22, // 왼팔은 왼쪽, 오른팔은 오른쪽으로 치우침 (도)
+    sideBias: 29, // 왼팔은 왼쪽, 오른팔은 오른쪽으로 치우침 (도)
     upBias: 28, // 위쪽으로 치우침 (도)
   },
   zip: { pullSpeed: 70, launch: 34, up: 10, doneDist: 3.5 },

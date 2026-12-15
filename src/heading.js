@@ -17,6 +17,14 @@ export function surfaceForward(camForward, normal, out) {
   return out.copy(_h).addScaledVector(normal, -into).addScaledVector(_u, -into)
 }
 
+// 몸의 위(up)가 어디를 향하든, 몸의 오른쪽이 화면 오른쪽에 오는 앞 방향.
+// 똑바로 서면 카메라가 보는 쪽, 거꾸로 매달리면 카메라를 마주 봄
+export function sidedForward(camForward, up, out) {
+  _h.set(-camForward.z, 0, camForward.x) // 카메라 오른쪽 = 앞 × 위
+  if (_h.lengthSq() < 1e-6) _h.set(-1, 0, 0)
+  return out.crossVectors(up, _h.normalize())
+}
+
 // 몸의 앞 방향을 기억해 두고, 원하는 방향으로 정해진 빠르기 안에서만 돌림.
 // want가 up과 거의 나란해 방향을 알 수 없으면(길이가 짧으면) 돌리지 않고 지금 방향을 지킴.
 const MAX_TURN = 7 // rad/s
