@@ -39,6 +39,8 @@ const _sp = new THREE.Vector3()
 const _ld = new THREE.Vector3()
 const _sd = new THREE.Vector3()
 const SPREAD = 1.35 // 붙어 있을 때 발끝이 몸 중심에서 펼쳐지는 거리 (클수록 납작하게 펼침)
+const RIG_SPREAD = 1.7 // Rigsmith 모델은 다리 뿌리가 더 바깥이라 그만큼 넓게
+const RIG_SINK = 0.2 // Rigsmith 모델이 표면에 있을 때 몸을 낮추는 거리
 
 // 걷기
 const STRIDE = 1.6 // 한 발 보폭 (m)
@@ -215,6 +217,7 @@ export class Octopus {
     this.squashVel = 0
     this.time = 0
     this.gait = 0
+    this.sink = 0
     this.rootRing = ROOT_RING
     this.armIndex = { ...ARM_INDEX }
     this.rig = null
@@ -318,13 +321,17 @@ export class Octopus {
     const bodyUp = _a.set(0, 1, 0).applyQuaternion(this.quat)
     const bodyRight = new THREE.Vector3(1, 0, 0).applyQuaternion(this.quat)
     const bodyFwd = new THREE.Vector3(0, 0, 1).applyQuaternion(this.quat)
+    // Rigsmith 모델: 표면에 있으면 몸을 살짝 낮춤 (천천히 바뀜)
+    const sinkTo = this.rig && player.onSurface ? RIG_SINK : 0
+    this.sink += (sinkTo - this.sink) * (1 - Math.exp(-10 * dt))
+    const bodyPos = new THREE.Vector3().copy(pos).addScaledVector(bodyUp, -this.sink)
     for (const t of this.tentacles) {
       const out = new THREE.Vector3()
         .copy(bodyRight)
         .multiplyScalar(Math.cos(t.angle))
         .addScaledVector(bodyFwd, Math.sin(t.angle))
       const root = new THREE.Vector3()
-        .copy(pos)
+        .copy(bodyPos)
         .addScaledVector(bodyUp, ROOT_Y * sy)
         .addScaledVector(out, this.rootRing * sxz)
       // 뿌리에서 나오는 방향: 바깥 + 아래 (몸에 붙은 채 뻗어 나옴)
@@ -345,7 +352,7 @@ export class Octopus {
     if (this.rig) {
       // 모델 공간 → 세계: 몸 자리 · 방향 · 찌그러짐 · (모델 원점 내리기) · 모델 크기
       const S = this.rig.S
-      const M = this.bodyMatrix.compose(pos, this.quat, _sd.set(sxz, sy, sxz))
+      const M = this.bodyMatrix.compose(bodyPos,this.quat, _sd.set(sxz, sy, sxz))
       M.multiply(_m.makeTranslation(0, this.rigOffsetY, 0))
       M.multiply(_m.makeScale(S, S, S))
       this.rig.update(M, this.tentacles, bodyUp)
@@ -365,6 +372,45 @@ export class Octopus {
       const w = Math.sin(s * Math.PI) * Math.sin(this.time * 18 + s * 9) * wave * Math.min(len, 20) * 0.08
       t.nodes[i].copy(root).addScaledVector(dir, s).addScaledVector(side, w)
       t.prev[i].copy(t.nodes[i])
+    }
+  }
+
+  // Rigsmith 모델이 표면에 있을 때: 뿌리에서 발끝까지 꺾임 없는 곡선 하나.
+  // (모델 다리는 뿌리가 가늘고 넓게 벌어져 있어, 점 사슬로 눕히면 기둥처럼 내려오다 바닥에서 꺾여 보임)
+  // 곡선 전체가 천천히 물결쳐서 뿌리 쪽과 끝 쪽이 같이 움직입니다. 발끝 자리는 걷기 계산 그대로.
+  curveLeg(t, root, tip, dirOut, nrm, lift, dt, player) {
+    const n = t.nodes
+    clampReach(tip, root) // 빨리 기어도 다리가 뒤로 길게 늘어지지 않게
+    const surfP = _sp.copy(player.pos).addScaledVector(nrm, -CONFIG.player.radius)
+    const rootH = _b.subVectors(root, surfP).dot(nrm)
+    const legDir = _ld.subVectors(tip, root)
+    legDir.addScaledVector(nrm, -legDir.dot(nrm))
+    const flat = legDir.length()
+    if (flat < 0.05) legDir.copy(dirOut)
+    else legDir.divideScalar(flat)
+    const side = _sd.crossVectors(nrm, legDir)
+    // 막 붙었거나 면이 바뀌었으면 0.25초 동안 곡선으로 부드럽게 옮겨 가고, 그 뒤에는 곡선 그대로
+    t.settle = Math.min(1, (t.settle ?? 0) + dt / 0.25)
+    const ease = THREE.MathUtils.lerp(1 - Math.exp(-14 * dt), 1, t.settle * t.settle)
+    // 옮겨 가는 동안 몸이 움직인 만큼 다리도 같이 옮김
+    const moved = _home.subVectors(root, n[0])
+    if (moved.lengthSq() > 4) moved.set(0, 0, 0)
+    for (let i = 0; i < NODES; i++) {
+      const s = i / (NODES - 1)
+      const q = 1 - s
+      const b1 = 3 * q * q * s
+      const b2 = 3 * q * s * s
+      const b3 = s * s * s
+      // 3차 곡선: 모델 팔이 뻗은 방향(바깥, 살짝 아래)으로 나와 바닥에 눕듯이 닿음
+      const along = b1 * 0.3 * flat + b2 * 0.65 * flat + b3 * flat
+      const r = THREE.MathUtils.lerp(0.09, TIP_R, s) // 모델 팔 굵기만큼 바닥에서 띄움
+      const h = Math.max(r, (q * q * q + b1 * 0.65) * rootH) + lift * s * s
+      const bend = Math.sin(s * Math.PI)
+      const w = bend * (0.1 + 0.07 * Math.sin(this.time * 1.8 + t.phase - s * 4)) + bend * (s - 0.5) * 0.25
+      const p = _b.copy(root).addScaledVector(nrm, h - rootH).addScaledVector(legDir, along).addScaledVector(side, w)
+      t.prev[i].copy(n[i])
+      if (i === 0) n[i].copy(root)
+      else n[i].add(moved).lerp(p, ease)
     }
   }
 
@@ -406,13 +452,20 @@ export class Octopus {
       // 표면: 몸 중심에서 몸 반지름만큼 아래 평면
       const surfH = CONFIG.player.radius
       // 기본 자리(몸 둘레 표면, 다리를 넓게 펼친 자리) + 가는 쪽으로 반 보폭 앞
-      const home = _home.copy(player.pos).addScaledVector(nrm, -(surfH - TIP_R)).addScaledVector(dirOut, SPREAD)
+      const home = _home.copy(player.pos).addScaledVector(nrm, -(surfH - TIP_R)).addScaledVector(dirOut, this.rig ? RIG_SPREAD : SPREAD)
       const ahead = _ahead.copy(home).addScaledVector(move, STRIDE * 0.5 * go)
       clampReach(ahead, root)
 
       const ph = (this.gait + (t.index % 2) * 0.5 + t.index * 0.03) % 1
       const swing = ph >= 0.5
+      // Rigsmith 모델: 모서리를 넘어 면이 바뀌면 발을 새 면에 다시 디딤
+      if (this.rig) {
+        t.lastN ??= new THREE.Vector3()
+        if (t.lastN.dot(nrm) < 0.9) t.planted = false
+        t.lastN.copy(nrm)
+      }
       if (!t.planted) {
+        t.settle = 0 // 새 자리로 부드럽게 옮겨 가는 중 (0 → 1)
         t.plant.copy(ahead)
         t.planted = true
         t.inSwing = false
@@ -436,6 +489,11 @@ export class Octopus {
         if (spd < 0.5) t.plant.lerp(ahead, Math.min(1, dt * 4))
         tip.copy(t.plant)
         t.stepT = 1
+      }
+
+      if (this.rig) {
+        this.curveLeg(t, root, tip, dirOut, nrm, lift, dt, player)
+        return
       }
 
       // 다리를 표면에 눕힘 (빨판으로 붙은 모양): 뿌리 근처만 몸에서 내려오고 나머지는 표면에 붙음.
